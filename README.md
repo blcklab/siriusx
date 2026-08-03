@@ -1,4 +1,18 @@
-# SiriusX
+<p align="center">
+ <img
+  src="https://cdn.jsdelivr.net/gh/blcklab/luna@master/docs/logo.png"
+  alt="Sirius logo"
+  width="110"
+/>
+</p>
+
+
+<p align="left">
+  <img src="https://img.shields.io/npm/v/@blcklab/siriusx?style=flat-square" alt="npm version" />
+  <img src="https://img.shields.io/npm/dm/@blcklab/siriusx?style=flat-square" alt="downloads" />
+  <img src="https://github.com/blcklab/siriusx/actions/workflows/test.yml/badge.svg?style=flat-square" alt="tests" />
+  <img src="https://img.shields.io/github/license/blcklab/siriusx?style=flat-square" alt="license" />
+</p>
 
 A zero-runtime-dependency TypeScript astronomy platform for real star catalogs, observer-based astrometry, observation planning, Solar System ephemerides, and optional renderers.
 
