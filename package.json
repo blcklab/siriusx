@@ -1,6 +1,6 @@
 {
   "name": "@blcklab/siriusx",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency TypeScript astronomy platform for real catalogs, astrometry, observation planning, Solar System ephemerides, and optional renderers",
   "type": "module",
   "main": "./dist/index.cjs",
