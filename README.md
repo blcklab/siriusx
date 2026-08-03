@@ -1,6 +1,6 @@
 <p align="center">
  <img
-  src="https://cdn.jsdelivr.net/gh/blcklab/luna@master/docs/logo.png"
+  src="https://cdn.jsdelivr.net/gh/blcklab/siriusx@master/docs/logo.png"
   alt="Sirius logo"
   width="110"
 />
