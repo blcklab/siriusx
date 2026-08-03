@@ -1,0 +1,123 @@
+{
+  "name": "@blcklab/siriusx",
+  "version": "1.0.0",
+  "description": "Zero-dependency TypeScript astronomy platform for real catalogs, astrometry, observation planning, Solar System ephemerides, and optional renderers",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js",
+      "require": "./dist/core/index.cjs"
+    },
+    "./catalog": {
+      "types": "./dist/catalog/index.d.ts",
+      "import": "./dist/catalog/index.js",
+      "require": "./dist/catalog/index.cjs"
+    },
+    "./catalog/bright": {
+      "types": "./dist/catalog/bright.d.ts",
+      "import": "./dist/catalog/bright.js",
+      "require": "./dist/catalog/bright.cjs"
+    },
+    "./observation": {
+      "types": "./dist/observation/index.d.ts",
+      "import": "./dist/observation/index.js",
+      "require": "./dist/observation/index.cjs"
+    },
+    "./constellations": {
+      "types": "./dist/constellations/index.d.ts",
+      "import": "./dist/constellations/index.js",
+      "require": "./dist/constellations/index.cjs"
+    },
+    "./solar-system": {
+      "types": "./dist/solar-system/index.d.ts",
+      "import": "./dist/solar-system/index.js",
+      "require": "./dist/solar-system/index.cjs"
+    },
+    "./canvas": {
+      "types": "./dist/canvas/index.d.ts",
+      "import": "./dist/canvas/index.js",
+      "require": "./dist/canvas/index.cjs"
+    },
+    "./svg": {
+      "types": "./dist/svg/index.d.ts",
+      "import": "./dist/svg/index.js",
+      "require": "./dist/svg/index.cjs"
+    },
+    "./webgl": {
+      "types": "./dist/webgl/index.d.ts",
+      "import": "./dist/webgl/index.js",
+      "require": "./dist/webgl/index.cjs"
+    },
+    "./adapters/react": {
+      "types": "./dist/adapters/react.d.ts",
+      "import": "./dist/adapters/react.js",
+      "require": "./dist/adapters/react.cjs"
+    },
+    "./adapters/vue": {
+      "types": "./dist/adapters/vue.d.ts",
+      "import": "./dist/adapters/vue.js",
+      "require": "./dist/adapters/vue.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "CHANGELOG.md",
+    "SOFA-NOTICE.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run build && node --test test/**/*.test.mjs",
+    "verify:deps": "node scripts/verify-zero-dependencies.mjs",
+    "verify:source": "node scripts/verify-source.mjs",
+    "verify:size": "node scripts/verify-size.mjs",
+    "verify:tree-shaking": "node scripts/verify-tree-shaking.mjs",
+    "verify:package": "node scripts/verify-package.mjs",
+    "check": "npm run typecheck && npm run test && npm run verify:deps && npm run verify:source && npm run verify:size && npm run verify:tree-shaking && npm run verify:package",
+    "prepublishOnly": "npm run check",
+    "benchmark": "npm run build && node scripts/benchmark.mjs"
+  },
+  "keywords": [
+    "astronomy",
+    "astrometry",
+    "stars",
+    "star-catalog",
+    "celestial-coordinates",
+    "sidereal-time",
+    "planetarium",
+    "canvas",
+    "renderer-agnostic",
+    "zero-dependency",
+    "siriusx",
+    "ephemeris",
+    "sun",
+    "moon",
+    "planets",
+    "constellations",
+    "rise-set",
+    "eop",
+    "svg",
+    "webgl"
+  ],
+  "author": "Black Lab",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}

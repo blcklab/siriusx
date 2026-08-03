@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SiriusX real sky</title>
+  <style>
+    html,body{height:100%;margin:0;background:#05070d;color:#eef2ff;font:14px system-ui,sans-serif}
+    main{height:100%;position:relative;overflow:hidden}
+    .panel{position:absolute;z-index:2;left:20px;top:20px;padding:14px 16px;background:rgba(5,7,13,.8);border:1px solid rgba(255,255,255,.14);border-radius:12px;backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+    h1{font-size:16px;margin:0 0 6px}p{margin:0 0 12px;color:#aeb8d0;max-width:380px;line-height:1.45}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    button,select{font:inherit;color:inherit;background:#111827;border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:6px 9px}button{cursor:pointer}.readout{margin-top:9px;min-height:20px;color:#dbeafe}
+  </style>
+</head>
+<body>
+<main id="sky">
+  <section class="panel">
+    <h1>SiriusX — real sky</h1>
+    <p>Bright catalog stars above Manila at the current time. North is up and the outer circle is the horizon. Click near a star to inspect it.</p>
+    <div class="row">
+      <select id="projection" aria-label="Projection">
+        <option value="azimuthal-equidistant">Azimuthal</option>
+        <option value="stereographic">Stereographic</option>
+        <option value="orthographic">Orthographic</option>
+      </select>
+      <button id="rotate" type="button">Rotate 15°</button>
+      <button id="motion" type="button">Pause updates</button>
+    </div>
+    <div class="readout" id="readout">Ready.</div>
+  </section>
+</main>
+<script type="module">
+  import { createCanvasSky } from "../dist/canvas/index.js";
+  import { BRIGHT_STAR_CATALOG } from "../dist/catalog/bright.js";
+  const host=document.querySelector("#sky");
+  let rotation=0;
+  let running=true;
+  const map=createCanvasSky(host,{
+    catalog:BRIGHT_STAR_CATALOG,
+    observer:{latitudeDegrees:14.5995,longitudeDegrees:120.9842,elevationMeters:10},
+    magnitudeLimit:2,
+    accuracy:"visual",
+    background:"#05070d",
+    showStarLabels:true,
+    labelMagnitudeLimit:1.5
+  });
+  map.start();
+  document.querySelector("#projection").addEventListener("change",event=>map.setView({projection:event.target.value}));
+  document.querySelector("#rotate").addEventListener("click",()=>{rotation=(rotation+15)%360;map.setView({rotationDegrees:rotation});});
+  document.querySelector("#motion").addEventListener("click",event=>{running=!running;if(running){map.start();event.target.textContent="Pause updates";}else{map.stop();event.target.textContent="Resume updates";}});
+  host.addEventListener("click",event=>{
+    const rectangle=map.canvas.getBoundingClientRect();
+    const hit=map.hitTest(event.clientX-rectangle.left,event.clientY-rectangle.top,10);
+    document.querySelector("#readout").textContent=hit
+      ? `${hit.star.source.name??hit.star.source.id}: altitude ${hit.star.altitudeDegrees.toFixed(1)}°, azimuth ${hit.star.azimuthDegrees.toFixed(1)}°`
+      : "No star selected.";
+  });
+</script>
+</body>
+</html>
