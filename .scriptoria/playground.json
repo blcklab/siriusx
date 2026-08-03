@@ -1,5 +1,5 @@
 {
-  "$schema": "https://scriptoria.dev/schemas/v0.16/playground.schema.json",
+  "$schema": "https://scriptoria.dev/schemas/v0.17/playground.schema.json",
   "title": "SiriusX Astronomy Playground",
   "description": "Real catalog stars, astrometry, observation planning, Solar System ephemerides, constellations, and interactive SVG, Canvas, and WebGL sky renderers.",
   "defaultPlugin": "siriusx-sky",

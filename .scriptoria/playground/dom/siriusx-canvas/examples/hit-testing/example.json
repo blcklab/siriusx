@@ -1,6 +1,5 @@
 {
   "description": "Click close to a rendered star to inspect the real ObservedStar returned by the Canvas controller.",
-  "mode": "split",
   "editable": true,
   "viewport": {
     "width": 900,

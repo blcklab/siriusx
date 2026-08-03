@@ -1,6 +1,5 @@
 {
   "description": "Build SiriusX GPU-ready point buffers from a real observed-star frame and draw them with a minimal WebGL pipeline.",
-  "mode": "split",
   "editable": true,
   "viewport": {
     "width": 900,

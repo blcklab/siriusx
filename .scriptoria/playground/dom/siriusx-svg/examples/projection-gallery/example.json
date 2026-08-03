@@ -1,6 +1,5 @@
 {
   "description": "Compare the same observed-star frame through all three SiriusX sky projections.",
-  "mode": "split",
   "editable": true,
   "viewport": {
     "width": 900,

@@ -1,6 +1,5 @@
 {
   "description": "Inspect positions, sizes, colors, and identifiers generated for a renderer-independent point cloud.",
-  "mode": "split",
   "editable": true,
   "viewport": {
     "width": 900,
