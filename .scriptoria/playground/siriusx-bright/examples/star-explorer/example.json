@@ -1,0 +1,9 @@
+{
+  "description": "Search the bundled real bright-star catalog by name or HIP identifier.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "html",
+    "field": "html"
+  }
+}

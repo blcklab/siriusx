@@ -1,0 +1,9 @@
+{
+  "description": "Use Scriptoria controls to recreate a Canvas sky with a chosen projection, rotation, and zoom.",
+  "mode": "split",
+  "editable": true,
+  "viewport": {
+    "width": 900,
+    "height": 650
+  }
+}

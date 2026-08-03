@@ -1,0 +1,9 @@
+{
+  "description": "Compare Sun, Moon, and planets at one instant using compact published ephemeris models.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "html",
+    "field": "html"
+  }
+}

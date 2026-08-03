@@ -1,0 +1,8 @@
+{
+  "description": "Parse a compact boundary text fixture and resolve an equatorial point into a polygon.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "cards"
+  }
+}

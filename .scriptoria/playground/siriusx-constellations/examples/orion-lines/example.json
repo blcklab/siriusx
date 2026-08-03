@@ -1,0 +1,9 @@
+{
+  "description": "Inspect the bundled conventional Orion line figure and resolve its IAU metadata.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "html",
+    "field": "html"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "description": "Pack star fields into typed arrays and unpack them into portable catalog records.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "json"
+  }
+}

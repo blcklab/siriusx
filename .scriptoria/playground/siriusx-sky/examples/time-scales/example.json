@@ -1,0 +1,8 @@
+{
+  "description": "Build UTC, TAI, TT, and UT1 values for one instant and inspect the bundled leap-second offset.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "cards"
+  }
+}

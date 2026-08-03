@@ -1,0 +1,8 @@
+[
+  {
+    "id": "query",
+    "label": "Name or abbreviation",
+    "type": "text",
+    "default": ""
+  }
+]

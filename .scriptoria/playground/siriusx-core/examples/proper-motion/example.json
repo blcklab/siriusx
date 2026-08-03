@@ -1,0 +1,8 @@
+{
+  "description": "Propagate Sirius through time using its measured proper motion, parallax, and radial velocity metadata.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

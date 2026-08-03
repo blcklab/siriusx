@@ -1,0 +1,8 @@
+{
+  "description": "Rank bundled bright stars with measured positive parallax by estimated distance.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

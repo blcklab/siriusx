@@ -1,0 +1,9 @@
+{
+  "description": "Render a real precomputed bright-star frame through the official SVG renderer and update projection, rotation, and labels.",
+  "mode": "split",
+  "editable": true,
+  "viewport": {
+    "width": 900,
+    "height": 650
+  }
+}

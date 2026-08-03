@@ -1,0 +1,9 @@
+{
+  "description": "A real Canvas sky map for Manila with labels, Orion line figures, projection switching, rotation, zoom, and hit testing.",
+  "mode": "split",
+  "editable": true,
+  "viewport": {
+    "width": 900,
+    "height": 650
+  }
+}

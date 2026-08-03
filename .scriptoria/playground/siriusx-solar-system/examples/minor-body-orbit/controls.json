@@ -1,0 +1,11 @@
+[
+  {
+    "id": "startYear",
+    "label": "Start year",
+    "type": "number",
+    "default": 2026,
+    "min": 1900,
+    "max": 2100,
+    "step": 1
+  }
+]

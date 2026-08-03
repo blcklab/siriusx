@@ -1,0 +1,8 @@
+{
+  "description": "Serialize a real catalog subset to JSON, parse it back with validation, and compare stable records.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "json"
+  }
+}

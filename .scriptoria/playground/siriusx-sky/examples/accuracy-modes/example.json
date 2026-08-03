@@ -1,0 +1,8 @@
+{
+  "description": "Compare Sirius across the four published accuracy profiles and see which corrections each mode applies.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

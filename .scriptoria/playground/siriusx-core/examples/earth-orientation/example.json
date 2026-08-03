@@ -1,0 +1,8 @@
+{
+  "description": "Parse and interpolate a compact Earth-orientation table containing DUT1 and polar-motion records.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

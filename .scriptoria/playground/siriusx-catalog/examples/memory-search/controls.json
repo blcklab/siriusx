@@ -1,0 +1,17 @@
+[
+  {
+    "id": "text",
+    "label": "Search text",
+    "type": "text",
+    "default": "ori"
+  },
+  {
+    "id": "magnitude",
+    "label": "Magnitude limit",
+    "type": "number",
+    "default": 2,
+    "min": -2,
+    "max": 6,
+    "step": 0.25
+  }
+]

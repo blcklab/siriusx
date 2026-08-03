@@ -1,0 +1,9 @@
+{
+  "description": "Compute a real bright-star sky frame for an observer and inspect visible stars, sidereal time, and catalog filtering.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "html",
+    "field": "html"
+  }
+}

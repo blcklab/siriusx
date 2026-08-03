@@ -1,0 +1,9 @@
+{
+  "description": "Run Sirius through the staged astrometric pipeline and inspect every coordinate stage and applied correction.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "html",
+    "field": "html"
+  }
+}

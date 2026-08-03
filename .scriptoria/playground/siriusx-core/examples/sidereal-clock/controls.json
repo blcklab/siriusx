@@ -1,0 +1,67 @@
+[
+  {
+    "id": "latitude",
+    "label": "Latitude",
+    "type": "number",
+    "default": 14.5995,
+    "min": -90,
+    "max": 90,
+    "step": 0.0001
+  },
+  {
+    "id": "longitude",
+    "label": "Longitude",
+    "type": "number",
+    "default": 120.9842,
+    "min": -180,
+    "max": 180,
+    "step": 0.0001
+  },
+  {
+    "id": "date",
+    "label": "UTC date",
+    "type": "date",
+    "default": "2026-08-01",
+    "required": true
+  },
+  {
+    "id": "hour",
+    "label": "UTC hour",
+    "type": "select",
+    "default": 0,
+    "options": [
+      {
+        "label": "00:00 UTC",
+        "value": 0
+      },
+      {
+        "label": "03:00 UTC",
+        "value": 3
+      },
+      {
+        "label": "06:00 UTC",
+        "value": 6
+      },
+      {
+        "label": "09:00 UTC",
+        "value": 9
+      },
+      {
+        "label": "12:00 UTC",
+        "value": 12
+      },
+      {
+        "label": "15:00 UTC",
+        "value": 15
+      },
+      {
+        "label": "18:00 UTC",
+        "value": 18
+      },
+      {
+        "label": "21:00 UTC",
+        "value": 21
+      }
+    ]
+  }
+]

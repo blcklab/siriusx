@@ -1,0 +1,380 @@
+{
+  "$schema": "https://scriptoria.dev/schemas/v0.16/playground.schema.json",
+  "title": "SiriusX Astronomy Playground",
+  "description": "Real catalog stars, astrometry, observation planning, Solar System ephemerides, constellations, and interactive SVG, Canvas, and WebGL sky renderers.",
+  "defaultPlugin": "siriusx-sky",
+  "plugins": [
+    {
+      "id": "siriusx-sky",
+      "label": "SiriusX Sky",
+      "description": "Real-star observation, coordinate conversion, time scales, sky frames, and planning from the root API.",
+      "adapter": "module",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/siriusx",
+        "version": "1.0.2",
+        "path": "dist/index.js"
+      },
+      "examplesRoot": ".scriptoria/playground/siriusx-sky/examples",
+      "defaultExample": "sky-dashboard",
+      "examples": [
+        {
+          "id": "sky-dashboard",
+          "label": "Real Sky Dashboard",
+          "group": "Getting Started",
+          "order": 10
+        },
+        {
+          "id": "observe-sirius",
+          "label": "Observe Sirius",
+          "group": "Getting Started",
+          "order": 20
+        },
+        {
+          "id": "accuracy-modes",
+          "label": "Accuracy Pipeline",
+          "group": "Stellar Astrometry",
+          "order": 30
+        },
+        {
+          "id": "coordinate-converter",
+          "label": "Coordinate Converter",
+          "group": "Coordinates",
+          "order": 40
+        },
+        {
+          "id": "time-scales",
+          "label": "UTC, TAI, TT & UT1",
+          "group": "Time & Earth Rotation",
+          "order": 50
+        },
+        {
+          "id": "rise-set-transit",
+          "label": "Rise, Transit & Set",
+          "group": "Observation Planning",
+          "order": 60
+        },
+        {
+          "id": "visibility-windows",
+          "label": "Visibility Windows",
+          "group": "Observation Planning",
+          "order": 70
+        }
+      ]
+    },
+    {
+      "id": "siriusx-core",
+      "label": "Core Astrometry",
+      "description": "Low-level time, astrometry, atmospheric, vector, color, and Earth-orientation utilities.",
+      "adapter": "module",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/siriusx",
+        "version": "1.0.2",
+        "path": "dist/core/index.js"
+      },
+      "examplesRoot": ".scriptoria/playground/siriusx-core/examples",
+      "defaultExample": "sidereal-clock",
+      "examples": [
+        {
+          "id": "sidereal-clock",
+          "label": "Sidereal Time Clock",
+          "group": "Time & Earth Rotation",
+          "order": 10
+        },
+        {
+          "id": "proper-motion",
+          "label": "Proper Motion Timeline",
+          "group": "Stellar Astrometry",
+          "order": 20
+        },
+        {
+          "id": "refraction-airmass",
+          "label": "Refraction & Airmass",
+          "group": "Atmosphere",
+          "order": 30
+        },
+        {
+          "id": "star-colors",
+          "label": "B−V Star Color Palette",
+          "group": "Stellar Data",
+          "order": 40
+        },
+        {
+          "id": "vector-roundtrip",
+          "label": "Coordinate Vector Roundtrip",
+          "group": "Coordinates",
+          "order": 50
+        },
+        {
+          "id": "earth-orientation",
+          "label": "Earth Orientation Table",
+          "group": "Time & Earth Rotation",
+          "order": 60
+        }
+      ]
+    },
+    {
+      "id": "siriusx-bright",
+      "label": "Bright Star Catalog",
+      "description": "Explore the bundled compact catalog of real naked-eye stars.",
+      "adapter": "module",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/siriusx",
+        "version": "1.0.2",
+        "path": "dist/catalog/bright.js"
+      },
+      "examplesRoot": ".scriptoria/playground/siriusx-bright/examples",
+      "defaultExample": "star-explorer",
+      "examples": [
+        {
+          "id": "star-explorer",
+          "label": "Bright Star Explorer",
+          "group": "Getting Started",
+          "order": 10
+        },
+        {
+          "id": "catalog-table",
+          "label": "Complete Bright Catalog",
+          "group": "Catalog Exploration",
+          "order": 20
+        },
+        {
+          "id": "nearest-stars",
+          "label": "Nearest Bright Stars",
+          "group": "Catalog Exploration",
+          "order": 30
+        }
+      ]
+    },
+    {
+      "id": "siriusx-catalog",
+      "label": "Catalog Toolkit",
+      "description": "Validated lookup, filtering, cone search, JSON, and packed numeric catalog workflows.",
+      "adapter": "module",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/siriusx",
+        "version": "1.0.2",
+        "path": "dist/catalog/index.js"
+      },
+      "examplesRoot": ".scriptoria/playground/siriusx-catalog/examples",
+      "defaultExample": "memory-search",
+      "examples": [
+        {
+          "id": "memory-search",
+          "label": "Memory Catalog Search",
+          "group": "Catalog Queries",
+          "order": 10
+        },
+        {
+          "id": "cone-search",
+          "label": "Cone Search",
+          "group": "Catalog Queries",
+          "order": 20
+        },
+        {
+          "id": "validation-lab",
+          "label": "Catalog Validation Lab",
+          "group": "Data Quality",
+          "order": 30
+        },
+        {
+          "id": "json-roundtrip",
+          "label": "JSON Roundtrip",
+          "group": "Serialization",
+          "order": 40
+        },
+        {
+          "id": "packed-catalog",
+          "label": "Packed Typed Arrays",
+          "group": "Serialization",
+          "order": 50
+        }
+      ]
+    },
+    {
+      "id": "siriusx-solar-system",
+      "label": "Solar System",
+      "description": "Compact Sun, Moon, planet, twilight, event, and minor-body ephemerides.",
+      "adapter": "module",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/siriusx",
+        "version": "1.0.2",
+        "path": "dist/solar-system/index.js"
+      },
+      "examplesRoot": ".scriptoria/playground/siriusx-solar-system/examples",
+      "defaultExample": "system-dashboard",
+      "examples": [
+        {
+          "id": "system-dashboard",
+          "label": "Solar System Dashboard",
+          "group": "Getting Started",
+          "order": 10
+        },
+        {
+          "id": "planet-comparison",
+          "label": "Planet Comparison",
+          "group": "Ephemerides",
+          "order": 20
+        },
+        {
+          "id": "observer-view",
+          "label": "Topocentric Observer View",
+          "group": "Observation",
+          "order": 30
+        },
+        {
+          "id": "twilight-timeline",
+          "label": "Twilight Timeline",
+          "group": "Observation",
+          "order": 40
+        },
+        {
+          "id": "body-events",
+          "label": "Body Rise & Set Events",
+          "group": "Observation",
+          "order": 50
+        },
+        {
+          "id": "minor-body-orbit",
+          "label": "Minor-Body Orbit",
+          "group": "Advanced",
+          "order": 60
+        }
+      ]
+    },
+    {
+      "id": "siriusx-constellations",
+      "label": "Constellations",
+      "description": "All 88 IAU identities, demonstration line figures, and pluggable boundary resolution.",
+      "adapter": "module",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/siriusx",
+        "version": "1.0.2",
+        "path": "dist/constellations/index.js"
+      },
+      "examplesRoot": ".scriptoria/playground/siriusx-constellations/examples",
+      "defaultExample": "constellation-atlas",
+      "examples": [
+        {
+          "id": "constellation-atlas",
+          "label": "IAU Constellation Atlas",
+          "group": "IAU Metadata",
+          "order": 10
+        },
+        {
+          "id": "orion-lines",
+          "label": "Orion Line Figure",
+          "group": "Line Figures",
+          "order": 20
+        },
+        {
+          "id": "boundary-resolver",
+          "label": "Boundary Resolver",
+          "group": "Boundaries",
+          "order": 30
+        }
+      ]
+    },
+    {
+      "id": "siriusx-svg",
+      "label": "SVG Sky Renderer",
+      "description": "Render real observed-star frames as scalable SVG maps in the DOM adapter.",
+      "adapter": "dom",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/siriusx",
+        "version": "1.0.2",
+        "path": "dist/svg/index.js"
+      },
+      "examplesRoot": ".scriptoria/playground/dom/siriusx-svg/examples",
+      "defaultExample": "svg-sky-map",
+      "examples": [
+        {
+          "id": "svg-sky-map",
+          "label": "Interactive SVG Sky Map",
+          "group": "SVG Renderer",
+          "order": 10
+        },
+        {
+          "id": "projection-gallery",
+          "label": "Projection Gallery",
+          "group": "SVG Renderer",
+          "order": 20
+        }
+      ]
+    },
+    {
+      "id": "siriusx-canvas",
+      "label": "Canvas Sky Renderer",
+      "description": "Interactive real-sky maps with projections, live view changes, time updates, and hit testing.",
+      "adapter": "dom",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/siriusx",
+        "version": "1.0.2",
+        "path": "dist/canvas/index.js"
+      },
+      "examplesRoot": ".scriptoria/playground/dom/siriusx-canvas/examples",
+      "defaultExample": "interactive-sky",
+      "examples": [
+        {
+          "id": "interactive-sky",
+          "label": "Interactive Real Sky",
+          "group": "Canvas Renderer",
+          "order": 10
+        },
+        {
+          "id": "projection-lab",
+          "label": "Projection & View Lab",
+          "group": "Canvas Renderer",
+          "order": 20
+        },
+        {
+          "id": "time-travel",
+          "label": "Time Travel Sky",
+          "group": "Canvas Renderer",
+          "order": 30
+        },
+        {
+          "id": "hit-testing",
+          "label": "Star Hit Testing",
+          "group": "Canvas Renderer",
+          "order": 40
+        }
+      ]
+    },
+    {
+      "id": "siriusx-webgl",
+      "label": "WebGL Point Buffers",
+      "description": "Convert observed-star frames to GPU-ready buffers and draw them with a minimal WebGL pipeline.",
+      "adapter": "dom",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/siriusx",
+        "version": "1.0.2",
+        "path": "dist/webgl/index.js"
+      },
+      "examplesRoot": ".scriptoria/playground/dom/siriusx-webgl/examples",
+      "defaultExample": "webgl-starfield",
+      "examples": [
+        {
+          "id": "webgl-starfield",
+          "label": "WebGL Starfield",
+          "group": "WebGL Renderer",
+          "order": 10
+        },
+        {
+          "id": "buffer-inspector",
+          "label": "Point Buffer Inspector",
+          "group": "WebGL Renderer",
+          "order": 20
+        }
+      ]
+    }
+  ]
+}

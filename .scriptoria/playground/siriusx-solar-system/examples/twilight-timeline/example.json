@@ -1,0 +1,9 @@
+{
+  "description": "Calculate sunrise, sunset, and civil, nautical, and astronomical twilight for an observer.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "html",
+    "field": "html"
+  }
+}

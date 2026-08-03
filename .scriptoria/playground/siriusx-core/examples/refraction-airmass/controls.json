@@ -1,0 +1,20 @@
+[
+  {
+    "id": "pressure",
+    "label": "Pressure (hPa)",
+    "type": "number",
+    "default": 1010,
+    "min": 500,
+    "max": 1100,
+    "step": 1
+  },
+  {
+    "id": "temperature",
+    "label": "Temperature (°C)",
+    "type": "number",
+    "default": 10,
+    "min": -50,
+    "max": 50,
+    "step": 1
+  }
+]

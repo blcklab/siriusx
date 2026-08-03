@@ -1,0 +1,9 @@
+{
+  "description": "Observe a Solar System body from a real surface location with topocentric parallax and horizontal coordinates.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "html",
+    "field": "html"
+  }
+}

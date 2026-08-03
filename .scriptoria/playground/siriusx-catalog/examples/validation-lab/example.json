@@ -1,0 +1,8 @@
+{
+  "description": "Inspect duplicate IDs, invalid coordinates, missing identifiers, and non-finite catalog values.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

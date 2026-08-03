@@ -1,0 +1,8 @@
+{
+  "description": "Propagate a sample bound asteroid orbit from user-supplied elliptical elements.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

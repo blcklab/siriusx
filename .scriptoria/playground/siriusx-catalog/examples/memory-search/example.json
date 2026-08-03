@@ -1,0 +1,8 @@
+{
+  "description": "Create an immutable in-memory catalog and search names, IDs, aliases, Bayer fields, and constellations.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

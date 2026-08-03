@@ -1,0 +1,8 @@
+{
+  "description": "Find intervals when Sirius remains above a chosen altitude threshold.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "description": "Compare Bennett visual refraction and optical airmass from the horizon to the zenith.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

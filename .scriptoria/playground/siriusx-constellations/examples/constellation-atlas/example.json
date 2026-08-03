@@ -1,0 +1,8 @@
+{
+  "description": "Search all 88 IAU constellation identity records by abbreviation, name, or genitive.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "projection",
+    "label": "Projection",
+    "type": "select",
+    "default": "azimuthal-equidistant",
+    "options": [
+      {
+        "label": "Azimuthal",
+        "value": "azimuthal-equidistant"
+      },
+      {
+        "label": "Stereographic",
+        "value": "stereographic"
+      },
+      {
+        "label": "Orthographic",
+        "value": "orthographic"
+      }
+    ]
+  },
+  {
+    "id": "rotation",
+    "label": "Rotation",
+    "type": "number",
+    "default": 0,
+    "min": 0,
+    "max": 360,
+    "step": 15
+  },
+  {
+    "id": "labels",
+    "label": "Show labels",
+    "type": "checkbox",
+    "default": true
+  }
+]

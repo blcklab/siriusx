@@ -1,0 +1,9 @@
+{
+  "description": "Calculate daily rise, transit, and set for Sirius, including circumpolar and never-rises states.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "html",
+    "field": "html"
+  }
+}

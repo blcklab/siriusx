@@ -1,0 +1,8 @@
+{
+  "description": "Browse all bundled real bright-star records sorted by apparent magnitude.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Move the observer and UTC instant to see the real bright-star sky recomputed in the browser.",
+  "mode": "split",
+  "editable": true,
+  "viewport": {
+    "width": 900,
+    "height": 650
+  }
+}

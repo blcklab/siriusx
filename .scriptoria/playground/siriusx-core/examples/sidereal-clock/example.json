@@ -1,0 +1,9 @@
+{
+  "description": "Compare Greenwich and local mean sidereal time for a UTC instant and east longitude.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "html",
+    "field": "html"
+  }
+}

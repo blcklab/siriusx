@@ -1,0 +1,9 @@
+{
+  "description": "Calculate daily rise, transit, and set with explicit limb and standard-refraction assumptions.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "html",
+    "field": "html"
+  }
+}

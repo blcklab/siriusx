@@ -1,0 +1,8 @@
+{
+  "description": "Query a real catalog within an angular cone around an equatorial coordinate.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

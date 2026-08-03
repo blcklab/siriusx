@@ -1,0 +1,8 @@
+{
+  "description": "Convert an equatorial coordinate to Galactic and ecliptic frames, then roundtrip it back.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "cards"
+  }
+}

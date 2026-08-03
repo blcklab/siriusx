@@ -1,0 +1,8 @@
+{
+  "description": "Compare Mercury through Neptune by geocentric distance, phase, illumination, and angular diameter.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "table"
+  }
+}

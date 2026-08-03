@@ -1,0 +1,9 @@
+[
+  {
+    "id": "star",
+    "label": "Star name or HIP ID",
+    "type": "text",
+    "default": "Sirius",
+    "required": true
+  }
+]

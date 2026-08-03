@@ -1,0 +1,8 @@
+{
+  "description": "Convert RA/Dec to a 3D unit vector and back, exposing numerical roundtrip error.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "cards"
+  }
+}

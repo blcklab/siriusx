@@ -1,0 +1,9 @@
+{
+  "description": "Convert B−V stellar color indices into approximate CSS display colors.",
+  "mode": "hybrid",
+  "editable": true,
+  "output": {
+    "mode": "html",
+    "field": "html"
+  }
+}
