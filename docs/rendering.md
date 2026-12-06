@@ -1,154 +1,40 @@
-# Rendering and framework integration
+# Draw a sky map
 
-Canvas, SVG, WebGL-ready point buffers, and dependency-injected React and Vue adapters.
+Use Canvas for an interactive browser map, SVG for an image you can save, or WebGL point buffers for your own renderer. All three use the same sky projection.
 
-Import from `@blcklab/siriusx/canvas`. This subpath is browser-only; the astronomy core remains DOM-free.
+## Canvas
 
-## Create a map
+Give the host a width and height before creating the map.
 
-```ts
-const controller = createCanvasSky(container, {
-  catalog,
-  observer,
-  date: () => new Date(),
-  accuracy: "visual",
-  magnitudeLimit: 5,
-  projection: "azimuthal-equidistant",
-  showGrid: true,
-  showCardinalLabels: true,
-  showStarLabels: true,
-  labelMagnitudeLimit: 1.5,
-});
+```html
+<div id="sky" style="width: 100%; height: 480px;"></div>
 ```
 
-`container` may be an existing `HTMLCanvasElement` or another `HTMLElement`.
-
-### Ownership
-
-- For a normal element, SiriusX prepends one absolutely positioned Canvas, temporarily changes a static host to `position: relative`, and restores everything on `destroy()`.
-- For an existing Canvas, SiriusX reuses it and restores the `aria-hidden` and `data-siriusx` attributes it changed.
-- The generated Canvas uses `pointer-events: none` and is decorative by default.
-
-## Controller lifecycle
-
 ```ts
-controller.render();
-controller.resize();
-controller.start();
-controller.stop();
-controller.setView({ zoom: 1.5, rotationDegrees: 30 });
-controller.destroy();
-```
+import { createCanvasSky } from "@blcklab/siriusx/canvas";
+import { BRIGHT_STAR_CATALOG } from "@blcklab/siriusx/catalog/bright";
 
-- One initial resize and render occur during creation.
-- `render(date?)` updates the sky to the supplied date or resolves the configured date source.
-- `start()` creates one periodic update timer; repeated calls are safe.
-- `stop()` clears the timer.
-- `destroy()` is idempotent, stops updates, removes resize resources, destroys the sky engine, and restores the target.
-- Calls after destruction do not recreate resources.
+const host = document.querySelector<HTMLElement>("#sky");
+if (!host) throw new Error("Missing sky container");
 
-The renderer uses a timer rather than `requestAnimationFrame` because astronomical positions normally change slowly.
-
-## Date sources and update rate
-
-```ts
-date: new Date("2026-08-01T00:00:00Z")
-```
-
-creates a fixed-date map.
-
-```ts
-date: () => new Date(),
-updateIntervalMs: 1_000,
-```
-
-creates a live map. The update interval defaults to 1000 ms and is clamped to at least 250 ms.
-
-## Resize and DPR
-
-Automatic resize is enabled by default. The adapter uses `ResizeObserver` when available and falls back to the window `resize` event. `maxDpr` defaults to `2` and is clamped to at least `1`.
-
-## Projections
-
-```ts
-type SkyProjection =
-  | "azimuthal-equidistant"
-  | "stereographic"
-  | "orthographic";
-```
-
-All projections place the zenith at the center, north at the top when rotation is zero, and the horizon at the outer map boundary. Stars below the horizon are not projected as visible.
-
-Use the stateless helper directly:
-
-```ts
-const point = projectObservedStar(star, width, height, {
+const map = createCanvasSky(host, {
+  catalog: BRIGHT_STAR_CATALOG,
+  observer: { latitudeDegrees: 14.5995, longitudeDegrees: 120.9842 },
+  date: new Date("2026-12-06T14:00:00Z"),
   projection: "stereographic",
-  padding: 16,
-  rotationDegrees: 0,
-  zoom: 1,
+  showStarLabels: true,
 });
 ```
 
-`zoom` is clamped to at least `0.1`.
+The map draws on creation. Pass a `Date` for a fixed sky or `date: () => new Date()` and call `map.start()` for a live view. The timer defaults to one second. Use `map.stop()` to pause or `map.destroy()` when removing the map. An existing Canvas is reused. For other hosts, `destroy()` removes the generated element.
 
-## Hit testing
+- `map.setView({ zoom: 1.5, rotationDegrees: 30 })` changes the view.
+- `map.hitTest(x, y)` finds the nearest rendered star within eight CSS pixels by default. Pass coordinates relative to the Canvas.
+- Set `background: null` for a transparent map, or pass `constellationLines` to draw segments between stars that are visible in the frame.
+- The renderer resizes with its host by default and caps the device pixel ratio at `2`.
+- Canvas uses the default stellar accuracy. Use a core sky frame for custom Earth-orientation input or accuracy modes.
 
-```ts
-const hit = controller.hitTest(x, y, 10);
-if (hit) console.log(hit.star.source.name, hit.distancePixels);
-```
-
-Coordinates are Canvas CSS pixels. The default radius is eight pixels. The nearest rendered star within the radius is returned.
-
-## Constellation lines
-
-```ts
-createCanvasSky(host, {
-  catalog,
-  observer,
-  constellationLines: myLines,
-  constellationColor: "rgba(110,160,255,.28)",
-});
-```
-
-Line endpoints refer to star IDs present in the frame. A segment is drawn only when both endpoints are visible.
-
-## Main visual options
-
-| Option | Default |
-|---|---|
-| `background` | `#05070d`; use `null` for transparent |
-| `horizonColor` | Internal subtle white |
-| `gridColor` | Internal subtle white |
-| `labelColor` | Semi-transparent white |
-| `constellationColor` | Semi-transparent blue |
-| `showGrid` | `true` |
-| `showCardinalLabels` | `true` |
-| `showStarLabels` | `false` |
-| `labelMagnitudeLimit` | `1.5` |
-| `projection` | `azimuthal-equidistant` |
-| `rotationDegrees` | `0` |
-| `zoom` | `1` |
-| `maxDpr` | `2` |
-| `autoResize` | `true` |
-| `updateIntervalMs` | `1000` |
-
-## CSS sizing
-
-The host must have a measurable width and height. For example:
-
-```css
-.sky-host {
-  position: relative;
-  width: 100%;
-  min-height: 500px;
-}
-```
-
-A zero-sized host produces a valid but empty backing store.
-
-`renderSkySvg()` creates a complete SVG string from a `SkyFrame` without accessing the DOM.
+## SVG
 
 ```ts
 import { renderSkySvg } from "@blcklab/siriusx/svg";
@@ -157,118 +43,42 @@ const svg = renderSkySvg(frame, {
   width: 800,
   height: 800,
   projection: "stereographic",
-  showGrid: true,
   showLabels: true,
-  labelMagnitudeLimit: 1.5,
-  constellationLines,
 });
 ```
 
-## Options
+Pass a frame from `sky.getFrame()`. The function returns a complete SVG string, including an ID and title for each star. You can write it to a file in Node.js or use it as an image in the browser. Set `background: null` to omit the background rectangle.
 
-| Option | Default |
-|---|---|
-| `width` | `800` |
-| `height` | `800` |
-| `background` | `#05070d`; `null` omits the background rectangle |
-| `projection` | `azimuthal-equidistant` |
-| `rotationDegrees` | `0` |
-| `zoom` | `1` |
-| `showGrid` | `true` |
-| `showLabels` | `false` |
-| `labelMagnitudeLimit` | `1.5` |
-| `constellationLines` | none |
-
-Each star circle includes `data-star-id` and a `<title>` containing its name or ID. String values inserted into SVG markup are escaped.
-
-## Write an SVG file in Node.js
-
-```ts
-import { writeFile } from "node:fs/promises";
-
-await writeFile("sky.svg", renderSkySvg(frame), "utf8");
-```
-
-The SVG renderer uses the same projection function as Canvas and WebGL point generation, so coordinates remain consistent across adapters.
-
-`@blcklab/siriusx/webgl` does not create or own a WebGL context. It converts a `SkyFrame` into typed arrays suitable for a custom GPU renderer.
+## WebGL
 
 ```ts
 import { buildWebGlPointCloud } from "@blcklab/siriusx/webgl";
 
 const cloud = buildWebGlPointCloud(frame, {
-  width: 1024,
-  height: 1024,
+  width: 800,
+  height: 800,
   projection: "stereographic",
-  rotationDegrees: 0,
-  zoom: 1,
 });
 ```
 
-## Output
+The result contains normalized two-dimensional `positions`, magnitude-based `sizes`, normalized RGB `colors`, and matching star `ids`. Only stars visible in the projection are included. Your application owns the WebGL context, buffers, shaders, and draw loop.
+
+## Projections
+
+Canvas, SVG, and WebGL default to `azimuthal-equidistant`. They also support `stereographic` and `orthographic`. The zenith sits at the center, the horizon at the outer edge, and north at the top at zero rotation.
+
+## React and Vue
+
+Pass your framework runtime to the adapter factory.
 
 ```ts
-interface WebGlPointCloud {
-  positions: Float32Array;
-  sizes: Float32Array;
-  colors: Float32Array;
-  ids: readonly string[];
-}
-```
-
-- `positions` contains interleaved normalized-device coordinates `[x, y, ...]`.
-- `sizes` contains a simple magnitude-derived point size.
-- `colors` contains normalized interleaved RGB values.
-- `ids[index]` identifies the source star for the corresponding point.
-
-Only stars visible in the selected projection are included.
-
-## Upload example
-
-```ts
-const positionBuffer = gl.createBuffer();
-gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-gl.bufferData(gl.ARRAY_BUFFER, cloud.positions, gl.STATIC_DRAW);
-```
-
-The helper intentionally leaves shaders, blending, picking, buffers, context loss, and render-loop policy to your engine.
-
-## Color fallback
-
-SiriusX star colors normally use `rgb(r, g, b)` strings derived from B−V. If a frame contains another CSS format, the WebGL helper falls back to white.
-
-The adapters are thin factories around the Canvas renderer. React and Vue are not package dependencies or peer dependencies; the application injects its own runtime.
-
-## React
-
-```tsx
 import React from "react";
-import { createReactSkyComponent } from "@blcklab/siriusx/adapters/react";
-import { BRIGHT_STAR_CATALOG } from "@blcklab/siriusx/catalog/bright";
+import { createReactSkyComponent, type ReactSkyProps } from "@blcklab/siriusx/adapters/react";
 
-const SiriusXSky = createReactSkyComponent(React);
-
-export function SkyPanel() {
-  const options = React.useMemo(() => ({
-    catalog: BRIGHT_STAR_CATALOG,
-    observer: { latitudeDegrees: 14.5995, longitudeDegrees: 120.9842 },
-    date: () => new Date(),
-    showStarLabels: true,
-  }), []);
-
-  return (
-    <SiriusXSky
-      options={options}
-      className="sky"
-      style={{ minHeight: 500 }}
-    />
-  );
-}
+export const SiriusXSky = createReactSkyComponent(React) as React.ComponentType<ReactSkyProps>;
 ```
 
-The wrapper creates and starts a Canvas controller after mount and destroys it on cleanup. It recreates the controller whenever the `options` object identity changes, so memoize options when repeated remounts are undesirable.
-
-## Vue 3
+Pass `options` to the React component and give it a height through `style` or `className`. Keep the options object stable with `useMemo()` to avoid recreating the map on rerender.
 
 ```ts
 import * as Vue from "vue";
@@ -277,24 +87,4 @@ import { createVueSkyComponent } from "@blcklab/siriusx/adapters/vue";
 export const SiriusXSky = createVueSkyComponent(Vue);
 ```
 
-Registration example:
-
-```ts
-app.component("SiriusXSky", SiriusXSky);
-```
-
-Template:
-
-```vue
-<SiriusXSky :options="skyOptions" />
-```
-
-The Vue wrapper creates and starts the Canvas controller on mount and destroys it before unmount.
-
-## Adapter limitations
-
-These initial wrappers intentionally expose only the Canvas `options` surface. They do not currently forward the controller, expose hit testing through component events, or perform granular reactive option updates. Applications that need those controls should mount `createCanvasSky()` directly inside their framework lifecycle.
-
-## SSR
-
-Importing the adapter modules does not touch the DOM immediately. Actual Canvas creation occurs during React effect or Vue mount lifecycle, so normal framework SSR is safe as long as the component is not executed in a non-browser custom runtime.
+In Vue, give `<SiriusXSky :options="skyOptions" />` a height with CSS. The adapter reads options on mount. For hit testing or live option updates, create the Canvas controller in your component's browser lifecycle and destroy it on unmount.

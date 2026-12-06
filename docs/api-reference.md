@@ -1,267 +1,109 @@
-# Complete API reference
+# API reference
 
-This page lists every supported public export in SiriusX `1.0.0`. Internal files not exposed through the package `exports` map are not public API.
+Import from the package root or one of the paths below. SiriusX ships TypeScript declarations, ES modules, and CommonJS builds for all of these entry points.
 
 ## Root: `@blcklab/siriusx`
 
-### Functions and constants
-
-| Export | Signature / purpose |
+| Task | Exports |
 |---|---|
-| `ACCURACY_PROFILES` | Metadata for `fast`, `visual`, `observational`, and `precision` modes |
-| `airmassFromAltitude` | `(altitudeDegrees: number) => number` |
-| `angularSeparationDegrees` | Great-circle separation between two equatorial coordinates |
-| `formatDeclination` | Decimal degrees to signed sexagesimal declination |
-| `formatRightAscension` | Decimal-degree RA to hour sexagesimal text |
-| `parseDeclination` | Sexagesimal declination text to degrees |
-| `parseRightAscension` | Sexagesimal RA text to degrees |
-| `positionAngleDegrees` | Position angle from one equatorial coordinate to another |
-| `eclipticToEquatorial` | Ecliptic coordinate to equatorial coordinate |
-| `equatorialToEcliptic` | Equatorial coordinate to ecliptic coordinate |
-| `equatorialToGalactic` | Equatorial coordinate to galactic coordinate |
-| `galacticToEquatorial` | Galactic coordinate to equatorial coordinate |
-| `observeCatalog` | Observe/filter/sort an array of catalog stars |
-| `observeStar` | Run the staged stellar observation pipeline |
-| `createSky` | Create a stateful, DOM-free sky engine |
-| `createTimeScales` | Build UTC, TAI, TT, and UT1 time values |
-| `taiMinusUtc` | Return bundled TAI−UTC offset for a date |
-| `calculateRiseSetTransit` | Stellar daily rise/transit/set calculation |
-| `calculateVisibilityWindows` | Stellar altitude-threshold windows |
+| Observe stars | `observeStar`, `observeCatalog`, `createSky`, `ACCURACY_PROFILES` |
+| Plan stellar observations | `calculateRiseSetTransit`, `calculateVisibilityWindows`, `airmassFromAltitude` |
+| Compare two positions | `angularSeparationDegrees`, `positionAngleDegrees` |
+| Format or parse coordinates | `formatRightAscension`, `formatDeclination`, `parseRightAscension`, `parseDeclination` |
+| Convert coordinate systems | `equatorialToEcliptic`, `eclipticToEquatorial`, `equatorialToGalactic`, `galacticToEquatorial` |
+| Work with time scales | `createTimeScales`, `taiMinusUtc` |
 
-The root also exports the common types described under [Shared types](#shared-types).
+See the [shared types](#shared-types).
 
 ## Core: `@blcklab/siriusx/core`
 
-### Accuracy and angles
+The core entry includes the root functions and constants above, except the two stellar event functions, plus these lower-level helpers.
 
-| Export | Description |
+| Task | Exports |
 |---|---|
-| `ACCURACY_PROFILES` | Frozen accuracy-profile metadata |
-| `degreesToHours` | Divide degrees by 15 |
-| `degreesToRadians` | Degree-to-radian conversion |
-| `hoursToDegrees` | Multiply hours by 15 |
-| `normalizeDegrees` | Normalize to `[0, 360)` |
-| `normalizeSignedDegrees` | Normalize to a signed degree range |
-| `radiansToDegrees` | Radian-to-degree conversion |
+| Convert or normalize angles | `degreesToHours`, `hoursToDegrees`, `degreesToRadians`, `radiansToDegrees`, `normalizeDegrees`, `normalizeSignedDegrees` |
+| Apply stellar corrections | `propagateProperMotion`, `distanceParsecsFromParallax`, `precessionMatrixIau2006`, `precessIcrsToMeanOfDate`, `nutationAngles`, `nutationMatrix`, `applyNutation`, `approximateSunEquatorial`, `applyAnnualAberration`, `applySolarDeflection`, `applyTopocentricParallax` |
+| Work with vectors or local coordinates | `meanObliquityDegrees`, `equatorialToVector`, `vectorToEquatorial`, `multiplyMatrixVector`, `multiplyMatrices`, `equatorialToHorizontal` |
+| Use refraction or display colors | `atmosphericRefractionDegrees`, `colorIndexBvToCss` |
+| Work with Earth orientation and observer position | `createEarthOrientationTable`, `parseEarthOrientationCsv`, `validateObserver`, `applyPolarMotion`, `observerGeocentricVectorAu` |
+| Convert dates or find sidereal time | `julianDate`, `julianYear`, `earthRotationAngle`, `greenwichMeanSiderealTime`, `localMeanSiderealTime`, `LEAP_SECONDS` |
 
-### Apparent and topocentric corrections
-
-| Export | Description |
-|---|---|
-| `approximateSunEquatorial` | Compact Sun coordinate used by stellar corrections |
-| `applyAnnualAberration` | First-order annual aberration |
-| `applySolarDeflection` | Approximate solar gravitational deflection |
-| `applyTopocentricParallax` | Stellar parallax using catalog distance and observer vector |
-
-### Astrometry and formatting
-
-| Export | Description |
-|---|---|
-| `angularSeparationDegrees` | Great-circle angular distance |
-| `positionAngleDegrees` | North-through-east position angle |
-| `airmassFromAltitude` | Approximate optical airmass |
-| `formatRightAscension` | RA degrees to sexagesimal hours |
-| `formatDeclination` | Declination degrees to sexagesimal text |
-| `parseRightAscension` | Sexagesimal RA to degrees |
-| `parseDeclination` | Sexagesimal declination to degrees |
-| `colorIndexBvToCss` | B−V value to CSS `rgb(...)` string |
-
-### Coordinates and vectors
-
-| Export | Description |
-|---|---|
-| `meanObliquityDegrees` | Mean ecliptic obliquity for TT Julian century |
-| `equatorialToEcliptic` | Equatorial → ecliptic |
-| `eclipticToEquatorial` | Ecliptic → equatorial |
-| `equatorialToGalactic` | Equatorial → galactic |
-| `galacticToEquatorial` | Galactic → equatorial |
-| `equatorialToVector` | Unit vector from RA/Dec |
-| `vectorToEquatorial` | RA/Dec from a vector |
-| `multiplyMatrixVector` | 3×3 matrix × vector |
-| `multiplyMatrices` | 3×3 matrix multiplication |
-
-### Earth orientation and geodesy
-
-| Export | Description |
-|---|---|
-| `createEarthOrientationTable` | Interpolating EOP provider |
-| `parseEarthOrientationCsv` | Parse compact MJD/EOP rows |
-| `validateObserver` | Validate latitude, longitude, and elevation |
-| `applyPolarMotion` | First-order polar-motion adjustment |
-| `observerGeocentricVectorAu` | WGS84 observer vector in equatorial axes and AU |
-
-### Stellar pipeline
-
-| Export | Description |
-|---|---|
-| `observeStar` | One star to `ObservedStar` |
-| `observeCatalog` | Catalog to sorted `ObservedStar[]` |
-| `createSky` | Stateful sky engine |
-| `propagateProperMotion` | Linear space or angular motion propagation |
-| `distanceParsecsFromParallax` | `1000 / parallaxMas` for positive parallax |
-| `precessionMatrixIau2006` | IAU 2006 frame-bias/precession matrix |
-| `precessIcrsToMeanOfDate` | ICRS coordinate to mean equator/equinox of date |
-| `nutationAngles` | Compact nutation values |
-| `nutationMatrix` | Compact nutation matrix |
-| `applyNutation` | Apply compact nutation to RA/Dec |
-| `equatorialToHorizontal` | RA/Dec to altitude, azimuth, hour angle |
-| `atmosphericRefractionDegrees` | Bennett visual refraction approximation |
-
-### Time
-
-| Export | Description |
-|---|---|
-| `julianDate` | JavaScript date to Julian Date |
-| `julianYear` | JavaScript date to Julian year |
-| `earthRotationAngle` | IAU 2000 ERA from UT1 JD |
-| `greenwichMeanSiderealTime` | IAU 2006 GMST |
-| `localMeanSiderealTime` | Date and east longitude to LMST |
-| `createTimeScales` | UTC/TAI/TT/UT1 bundle |
-| `taiMinusUtc` | Bundled leap-second offset |
-| `LEAP_SECONDS` | Read-only leap-second records |
-
-### Core-specific types
-
-`AccuracyProfile`, `EarthOrientationProvider`, `EarthOrientationRecord`, `NutationAngles`, `Matrix3`, and `Vector3`.
+Core-specific types include `AccuracyProfile`, `EarthOrientationProvider`, `EarthOrientationRecord`, `HorizontalCoordinate`, `NutationAngles`, `Matrix3`, and `Vector3`. See the [astronomy core guide](astronomy-core.md).
 
 ## Catalog: `@blcklab/siriusx/catalog`
 
-| Export | Description |
+| Task | Exports |
 |---|---|
-| `createMemoryCatalog` | Validated immutable in-memory lookup/query catalog |
-| `createAsyncCatalog` | Promise-based wrapper around `StarCatalog` |
-| `collectCatalog` | Collect iterable or async iterable records |
-| `validateCatalogStar` | Return issues for one record |
-| `validateCatalog` | Return record and duplicate-ID issues |
-| `parseCatalogJson` | Parse an array JSON catalog |
-| `stringifyCatalogJson` | Serialize a catalog |
-| `packCatalog` | Convert selected fields to typed arrays |
-| `unpackCatalog` | Restore records from `PackedCatalog` |
+| Validate records | `validateCatalogStar`, `validateCatalog` |
+| Look up, query, or collect records | `createMemoryCatalog`, `createAsyncCatalog`, `collectCatalog` |
+| Read or write JSON | `parseCatalogJson`, `stringifyCatalogJson` |
+| Pack or unpack typed arrays | `packCatalog`, `unpackCatalog` |
 
-Types: `PackedCatalog`, `StarCatalog`, `AsyncStarCatalog`, `CatalogQuery`, `CatalogValidationIssue`.
+Types include `PackedCatalog`, `StarCatalog`, `AsyncStarCatalog`, `CatalogQuery`, and `CatalogValidationIssue`. See the [catalog guide](catalogs.md).
 
 ## Bright catalog: `@blcklab/siriusx/catalog/bright`
 
-| Export | Description |
-|---|---|
-| `BRIGHT_STAR_CATALOG` | Read-only compact real bright-star records |
-| `findBrightStar` | Case-insensitive lookup by ID, name, or alias |
+Use `BRIGHT_STAR_CATALOG` for the bundled records or `findBrightStar` to find one by ID, name, or alias.
 
 ## Observation: `@blcklab/siriusx/observation`
 
-Exports `calculateRiseSetTransit`, `calculateVisibilityWindows`, `angularSeparationDegrees`, `positionAngleDegrees`, `airmassFromAltitude`, `formatDeclination`, `formatRightAscension`, `parseDeclination`, and `parseRightAscension`.
+Exports the same nine functions as the root's planning, position comparison, and coordinate formatting groups. See [observation planning](observation.md).
 
 ## Constellations: `@blcklab/siriusx/constellations`
 
-| Export | Description |
+| Task | Exports |
 |---|---|
-| `IAU_CONSTELLATIONS` | All 88 identity records |
-| `getConstellationInfo` | Lookup by abbreviation or name |
-| `CONSTELLATION_LINES` | Minimal demonstration line figures |
-| `getConstellationLines` | Lines for an abbreviation |
-| `parseConstellationBoundaryText` | Parse `RAdeg DEdeg ABBR` rows |
-| `createConstellationBoundaryResolver` | Polygon coordinate resolver |
+| Look up IAU identities | `IAU_CONSTELLATIONS`, `getConstellationInfo` |
+| Use bundled line figures | `CONSTELLATION_LINES`, `getConstellationLines` |
+| Read and resolve boundaries | `parseConstellationBoundaryText`, `createConstellationBoundaryResolver` |
 
-Types: `ConstellationInfo`, `ConstellationLine`, `ConstellationBoundaryPoint`, `ConstellationBoundary`.
+Types include `ConstellationInfo`, `ConstellationLine`, `ConstellationBoundaryPoint`, and `ConstellationBoundary`. See the [constellation guide](constellations.md).
 
 ## Solar System: `@blcklab/siriusx/solar-system`
 
-| Export | Description |
+| Task | Exports |
 |---|---|
-| `sunPosition` | Geocentric compact Sun ephemeris |
-| `moonPosition` | Geocentric corrected compact Moon ephemeris |
-| `lunarHorizontalParallaxDegrees` | Parallax from lunar distance in AU |
-| `planetPosition` | Mercury–Neptune geocentric ephemeris |
-| `solarSystemPosition` | Dispatch by body name |
-| `observeSolarSystemBody` | Topocentric altitude/azimuth and metadata |
-| `calculateSolarSystemEvents` | Rise/transit/set for Sun, Moon, and planets |
-| `calculateTwilight` | Sunrise/sunset and three twilight bands |
-| `propagateEllipticalOrbit` | Two-body bound minor-body propagation |
+| Get Earth-centered positions | `sunPosition`, `moonPosition`, `planetPosition`, `solarSystemPosition` |
+| Observe from a location | `observeSolarSystemBody`, `lunarHorizontalParallaxDegrees` |
+| Find events or twilight | `calculateSolarSystemEvents`, `calculateTwilight` |
+| Propagate a supplied orbit | `propagateEllipticalOrbit` |
 
-Types: `PlanetName`, `SolarSystemBodyName`, `BodyLimb`, `EventRefraction`, `EphemerisPosition`, `SolarSystemObservationOptions`, `ObservedSolarSystemBody`, `SolarSystemEvents`, `TwilightEvents`, `EllipticalOrbitElements`, `MinorBodyPosition`.
+Types include `PlanetName`, `SolarSystemBodyName`, `EphemerisPosition`, `SolarSystemObservationOptions`, `ObservedSolarSystemBody`, `BodyLimb`, `EventRefraction`, `SolarSystemEvents`, `TwilightEvents`, `EllipticalOrbitElements`, and `MinorBodyPosition`. See the [Solar System guide](solar-system.md).
 
 ## Canvas: `@blcklab/siriusx/canvas`
 
-| Export | Description |
-|---|---|
-| `createCanvasSky` | Create an owned or attached Canvas sky controller |
-| `projectObservedStar` | Project one observed star into 2D map coordinates |
+`createCanvasSky` mounts a map on a browser element. `projectObservedStar` projects a star into map coordinates.
 
-Types: `SkyProjection`, `ProjectedPoint`, `ProjectionOptions`, `CanvasSkyOptions`, `CanvasHit`, `CanvasSize`, `CanvasSkyController`.
+Types include `SkyProjection`, `ProjectedPoint`, `ProjectionOptions`, `CanvasSkyOptions`, `CanvasHit`, `CanvasSize`, and `CanvasSkyController`. See [Canvas rendering](rendering.md#canvas).
 
 ## SVG: `@blcklab/siriusx/svg`
 
-- `renderSkySvg(frame, options?) => string`
-- Type: `SvgSkyOptions`
+`renderSkySvg(frame, options?)` returns a complete SVG string. Options use `SvgSkyOptions`. See [SVG rendering](rendering.md#svg).
 
 ## WebGL: `@blcklab/siriusx/webgl`
 
-- `buildWebGlPointCloud(frame, options?) => WebGlPointCloud`
-- Types: `WebGlPointOptions`, `WebGlPointCloud`
+`buildWebGlPointCloud(frame, options?)` returns `WebGlPointCloud` buffers. Options use `WebGlPointOptions`. See [WebGL rendering](rendering.md#webgl).
 
 ## React adapter: `@blcklab/siriusx/adapters/react`
 
-- `createReactSkyComponent(reactRuntime)`
-- Types: `ReactRuntime`, `ReactSkyProps`
+`createReactSkyComponent(reactRuntime)` creates a wrapper for `ReactSkyProps`. See the [framework adapters](rendering.md#react-and-vue). The factory accepts a `ReactRuntime`.
 
 ## Vue adapter: `@blcklab/siriusx/adapters/vue`
 
-- `createVueSkyComponent(vueRuntime)`
-- Types: `VueRuntime`, `VueRef`
+`createVueSkyComponent(vueRuntime)` creates a Vue component. See the [framework adapters](rendering.md#react-and-vue). The adapter exports `VueRuntime` and `VueRef`.
 
 ## Shared types
 
-### `CatalogStar`
+The root exports all the types below. The core exports the same set except `RiseSetTransitResult` and `VisibilityWindow`.
 
-Real catalog source record. Required: `id`, RA, declination, and magnitude. Optional astrometric and naming metadata are documented in [catalogs.md](catalogs.md).
-
-### `Observer`
-
-```ts
-interface Observer {
-  latitudeDegrees: number;
-  longitudeDegrees: number;
-  elevationMeters?: number;
-}
-```
-
-### `Atmosphere`
-
-```ts
-interface Atmosphere {
-  pressureHpa?: number;
-  temperatureCelsius?: number;
-  relativeHumidity?: number;
-  wavelengthMicrometers?: number;
-}
-```
-
-The current Bennett refraction implementation directly uses pressure and temperature. The other fields preserve a future-compatible atmospheric input model.
-
-### `EarthOrientationParameters`
-
-Optional DUT1, polar motion, celestial-pole offsets, and length-of-day values.
-
-### `ObservationOptions`
-
-Requires `date`; accepts accuracy mode, time overrides, EOP, per-correction toggles, and atmosphere.
-
-### `ObservedStar`
-
-Contains source data, time scales, all astrometric stages, horizontal coordinates, distance/color metadata, and applied corrections.
-
-### `SkyOptions`, `SkyFrame`, and `SkyEngine`
-
-`SkyOptions` combines observation settings with catalog, observer, optional date, magnitude limit, and horizon limit. `SkyFrame` is an immutable snapshot. `SkyEngine` updates date, observer, and catalog and supports destruction.
-
-### `EquatorialCoordinate`, `EclipticCoordinate`, `GalacticCoordinate`, `HorizontalCoordinate`
-
-Each is a small read-only coordinate record in degrees.
-
-### `TimeScales`
-
-UTC/TAI/TT/UT1 Julian Dates, offsets, and TT Julian century.
-
-### `RiseSetTransitResult` and `VisibilityWindow`
-
-Stellar event and planning result records.
+| Type | What it holds |
+|---|---|
+| `CatalogStar` | Source star coordinates and optional astrometric or naming data |
+| `Observer` | Latitude, longitude, and optional elevation |
+| `Atmosphere` | Pressure, temperature, humidity, and wavelength. The current refraction model uses pressure and temperature. |
+| `AccuracyMode`, `ObservationOptions` | Date, mode, time overrides, Earth orientation, and individual corrections |
+| `EarthOrientationParameters`, `TimeScales` | Earth orientation inputs and the calculated UTC, TAI, TT, and UT1 values |
+| `ObservationStages`, `ObservedStar` | Intermediate positions, horizontal coordinates, and applied corrections |
+| `SkyOptions`, `SkyFrame`, `SkyEngine` | Inputs, snapshots, and the controller for an updatable sky |
+| `EquatorialCoordinate`, `EclipticCoordinate`, `GalacticCoordinate` | Coordinate pairs in degrees |
+| `RiseSetTransitResult`, `VisibilityWindow` | Stellar planning results |

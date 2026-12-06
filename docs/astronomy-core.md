@@ -1,318 +1,79 @@
 # Astronomy core
 
-Coordinate conventions, stellar astrometry, time scales, Earth orientation, and the renderer-independent sky engine.
+Use `@blcklab/siriusx` for common observations and `@blcklab/siriusx/core` for individual corrections, coordinate transforms, and time utilities. Both run without a browser document.
 
-## Coordinate conventions
+## Units and directions
 
-- Right ascension is expressed in decimal degrees and normally normalized to `[0, 360)`.
-- Declination is expressed in decimal degrees in `[-90, 90]`.
-- Terrestrial longitude is positive east of Greenwich. West longitudes are negative.
-- Azimuth is measured eastward from true north: north `0°`, east `90°`, south `180°`, west `270°`.
-- Altitude is `0°` at the astronomical horizon and `90°` at the zenith.
-- Proper motion in right ascension is `μα cos(δ)` in milliarcseconds per Julian year.
-- Radial velocity is kilometres per second, positive when the object is receding.
-- Parallax is milliarcseconds.
-- Distances in Solar System APIs are astronomical units unless a property states otherwise.
+| Value | Convention |
+|---|---|
+| Right ascension and declination | Decimal degrees. RA uses `[0, 360)` and declination uses `[-90, 90]`. |
+| Observer location | Latitude is positive north and longitude is positive east. Elevation is in meters. |
+| Altitude and azimuth | Altitude is `0°` at the horizon and `90°` overhead. Azimuth increases clockwise from true north. |
+| Proper motion | Milliarcseconds per Julian year. The RA component is `μα cos(δ)`. |
+| Parallax and radial velocity | Milliarcseconds and kilometers per second, respectively. Positive radial velocity means the star is receding. |
 
-## Catalog coordinates and observed coordinates
+## From a catalog record to a sky position
 
-A catalog record is not a final sky position. SiriusX can preserve these stages for stars:
+`observeStar()` returns altitude, azimuth, the applied corrections, and five stages in `result.stages`:
 
-1. `icrs` — source catalog coordinate.
-2. `propagated` — coordinate moved from the catalog epoch using proper motion and, when available, distance and radial velocity.
-3. `meanOfDate` — mean equatorial coordinate after precession.
-4. `apparent` — compact nutation, aberration, and optional solar deflection.
-5. `topocentric` — finite-distance correction for the terrestrial observer.
-6. Horizontal output — altitude and azimuth, with optional atmospheric refraction.
+1. `icrs` holds the input coordinates.
+2. `propagated` moves the star from its catalog epoch. With positive parallax, SiriusX uses linear space motion and any supplied radial velocity. Otherwise it uses angular proper motion.
+3. `meanOfDate` applies precession.
+4. `apparent` applies the selected nutation, aberration, and solar deflection corrections.
+5. `topocentric` adjusts the position for the observer when a distance is available.
 
-Inspect `ObservedStar.stages` and `ObservedStar.correctionsApplied` rather than assuming a hidden correction pipeline.
+Use `geometricAltitudeDegrees` for altitude before refraction and `altitudeDegrees` for the result with refraction when enabled. The Bennett refraction model uses pressure and temperature.
 
-## Geometric versus refracted altitude
-
-- `geometricAltitudeDegrees` excludes atmospheric refraction.
-- `altitudeDegrees` includes refraction when enabled.
-- Stellar event calculations intentionally use geometric altitude and a documented threshold.
-- Solar System event calculations model standard horizon refraction as a horizon displacement, so event definitions remain explicit.
-
-## Geocentric versus topocentric Solar System output
-
-`sunPosition()`, `moonPosition()`, and `planetPosition()` return geocentric ephemerides.
-
-`observeSolarSystemBody()` additionally subtracts the observer's WGS84 geocentric vector from the finite-distance body vector. The result exposes both:
-
-- `geocentricEquatorial`
-- `topocentricEquatorial`
-
-Topocentric correction is enabled by default and is especially important for the Moon.
-
-## Accuracy profiles and overrides
-
-An accuracy mode selects correction defaults, but every stellar correction can be overridden individually. For example:
+Use `observeCatalog()` to get a list of stars or `createSky()` to keep a current frame. Both can filter by `magnitudeLimit` and `horizonLimitDegrees` and return the brightest stars first. The default horizon limit is `-90°`. Set it to `0` for an above-horizon view.
 
 ```ts
-const result = observeStar(star, observer, {
-  date,
-  accuracy: "visual",
-  applyRefraction: false,
-  applyAnnualAberration: false,
-});
-```
+import { createSky } from "@blcklab/siriusx";
 
-The explicit override wins over the profile default.
-
-## Immutable results and ownership
-
-SiriusX does not mutate caller-owned star records. `createSky()` copies the catalog array and observer/date inputs. Catalog helpers create immutable catalog records. Result arrays should be treated as read-only snapshots.
-
-## SSR and environment boundaries
-
-The root, core, catalog, observation, constellation, Solar System, SVG, and WebGL entries do not require a DOM. Canvas and framework adapters are isolated subpaths.
-
-## Model scope
-
-SiriusX is designed for visualization, education, catalog tooling, and general observation planning. Compact built-in models are not a substitute for a certified SOFA/JPL/IERS pipeline where a formal sub-arcsecond error budget is required.
-
-Import the common API from the package root or the complete low-level API from `@blcklab/siriusx/core`.
-
-## `observeStar()`
-
-```ts
-const observed = observeStar(star, observer, {
-  date,
-  accuracy: "visual",
-});
-```
-
-The function validates the observer and star coordinates, resolves the selected correction profile, builds UTC/TAI/TT/UT1 time scales, propagates the catalog record, and returns an `ObservedStar`.
-
-### Correction defaults
-
-| Correction | `fast` | `visual` | `observational` | `precision` |
-|---|:---:|:---:|:---:|:---:|
-| Proper motion | ✓ | ✓ | ✓ | ✓ |
-| Mean precession | ✓ | ✓ | ✓ | ✓ |
-| Compact nutation |  | ✓ | ✓ | ✓ |
-| Annual aberration |  | ✓ | ✓ | ✓ |
-| Solar deflection |  |  | ✓ | ✓ |
-| Topocentric stellar parallax |  | ✓ | ✓ | ✓ |
-| Polar motion |  |  | ✓ | ✓ |
-| Atmospheric refraction |  | ✓ | ✓ | ✓ |
-
-Individual `apply...` options override these defaults.
-
-### Important output properties
-
-- `source`: original `CatalogStar`.
-- `accuracy`: resolved mode.
-- `time`: all generated time scales.
-- `stages`: every astrometric coordinate stage.
-- `localSiderealTimeDegrees` and `hourAngleDegrees`.
-- `geometricAltitudeDegrees` and final `altitudeDegrees`.
-- `azimuthDegrees` and `aboveHorizon`.
-- `distanceParsecs` when positive parallax is available.
-- `color`: CSS `rgb(...)` approximation from B−V.
-- `correctionsApplied`: machine-readable correction labels.
-
-## `observeCatalog()`
-
-```ts
-const visible = observeCatalog(catalog, observer, {
-  date,
-  accuracy: "fast",
-  magnitudeLimit: 6,
-  horizonLimitDegrees: 0,
-});
-```
-
-Behavior:
-
-- Excludes stars fainter than `magnitudeLimit`.
-- Observes each remaining record.
-- Excludes results below `horizonLimitDegrees`.
-- Sorts brightest first by apparent magnitude.
-- Defaults to no magnitude limit and a `-90°` horizon limit.
-
-## `createSky()`
-
-Use the stateful engine when the catalog, observer, or date changes repeatedly.
-
-```ts
-const sky = createSky({ catalog, observer, date, accuracy: "visual" });
-
-sky.setDate(nextDate);
-sky.setObserver(nextObserver);
-sky.setCatalog(nextCatalog);
-const frame = sky.getFrame();
+// Use your catalog and observer.
+const sky = createSky({ catalog, observer, horizonLimitDegrees: 0 });
+const frame = sky.setDate(new Date("2026-12-06T14:00:00Z"));
+console.log(frame.stars.length);
 sky.destroy();
 ```
 
-`setDate()`, `setObserver()`, and `setCatalog()` recalculate and return a new frame. `destroy()` is idempotent, marks the engine as destroyed, and clears stars from the current frame. A destroyed engine does not restart.
+Call `setObserver()` or `setCatalog()` for a new location or catalog. Treat returned frames as read-only snapshots.
 
-## Proper motion and distance
+## Accuracy modes
 
-`propagateProperMotion()` uses full linear space motion when positive parallax is available. It combines angular proper motion, distance, and optional radial velocity. Without usable parallax, it falls back to angular propagation.
+| Mode | Stellar corrections |
+|---|---|
+| `fast` | Proper motion and mean precession |
+| `visual` (default) | Adds compact nutation, annual aberration, stellar parallax, and refraction |
+| `observational` | Adds solar deflection and uses supplied polar motion |
+| `precision` | Uses the same built-in corrections as `observational` for reference comparisons |
 
-```ts
-const moved = propagateProperMotion(star, new Date("2050-01-01T00:00:00Z"));
-const distancePc = distanceParsecsFromParallax(star.parallaxMas);
-```
+Individual options such as `applyRefraction: false` override the mode. See [model limits](accuracy-and-data.md).
 
-Binary acceleration and other non-linear motion are not modeled.
+## Time and Earth orientation
 
-## Precession, nutation, aberration, and deflection
+`createTimeScales()` returns Julian dates for UTC, TAI, TT, and UT1. It uses a bundled leap-second table, adds 32.184 seconds to TAI to get TT, and assumes `dut1Seconds: 0` unless you provide a value. Pass `ttMinusUtcSeconds` when you need to override the calculated TT−UTC offset. Dates before 1972 use a simplified fallback.
 
-Low-level functions are available for applications that need explicit stages:
-
-```ts
-import {
-  precessIcrsToMeanOfDate,
-  applyNutation,
-  applyAnnualAberration,
-  applySolarDeflection,
-} from "@blcklab/siriusx/core";
-```
-
-The precession matrix is IAU 2006. Nutation, aberration, and light deflection are compact approximations documented in [accuracy.md](accuracy-and-data.md).
-
-## Horizontal coordinates
+Pass `earthOrientation` to `observeStar()` to use your own DUT1 and polar-motion values. The package calculates with DUT1 and polar motion and also accepts celestial-pole and length-of-day fields for storage in a table.
 
 ```ts
-const horizontal = equatorialToHorizontal(
-  coordinate,
-  observer,
-  localSiderealTimeDegrees,
-);
-```
-
-The return value contains altitude, azimuth, and signed hour angle. Refraction is separate:
-
-```ts
-const correction = atmosphericRefractionDegrees(
-  horizontal.altitudeDegrees,
-  { pressureHpa: 1010, temperatureCelsius: 10 },
-);
-```
-
-The Bennett approximation returns zero below `-1°`, at or above `90°`, or for invalid input.
-
-## Coordinate and vector helpers
-
-The core entry includes:
-
-- Degree/radian/hour conversion and angle normalization.
-- Equatorial ↔ ecliptic coordinates.
-- Equatorial ↔ galactic coordinates.
-- Mean obliquity.
-- Equatorial unit vectors and 3×3 matrix multiplication.
-- B−V to CSS color approximation.
-
-See [api-reference.md](api-reference.md) for every signature.
-
-Astronomical calculations distinguish civil time from atomic, terrestrial, and Earth-rotation time.
-
-## `createTimeScales()`
-
-```ts
-import { createTimeScales } from "@blcklab/siriusx";
-
-const time = createTimeScales(date, {
-  dut1Seconds: 0.08,
-});
-```
-
-The returned `TimeScales` contains:
-
-- UTC date and Julian Date.
-- TAI Julian Date.
-- TT Julian Date.
-- UT1 Julian Date.
-- `TAI−UTC`, `TT−UTC`, and `DUT1` in seconds.
-- Julian centuries of TT since J2000.0.
-
-Defaults:
-
-- `DUT1 = 0` when not supplied.
-- `TT−UTC = TAI−UTC + 32.184 s`.
-- `TAI−UTC` comes from the bundled leap-second table unless overridden.
-
-For dates beyond the bundled table, pass an explicit override after official timekeeping changes.
-
-## Leap seconds
-
-```ts
-import { LEAP_SECONDS, taiMinusUtc } from "@blcklab/siriusx/core";
-
-const offset = taiMinusUtc(new Date());
-```
-
-`LEAP_SECONDS` contains effective UTC instants and offsets. Dates before 1972 use the package's simple pre-1972 fallback and should not be treated as a historical UTC reconstruction.
-
-## Julian dates and sidereal time
-
-```ts
-import {
-  julianDate,
-  julianYear,
-  earthRotationAngle,
-  greenwichMeanSiderealTime,
-  localMeanSiderealTime,
-} from "@blcklab/siriusx/core";
-```
-
-- `earthRotationAngle()` accepts UT1 Julian Date.
-- `greenwichMeanSiderealTime()` accepts UT1 and optionally TT Julian Date.
-- `localMeanSiderealTime()` accepts a JavaScript date, east-positive longitude, optional DUT1, and optional TT−UTC.
-
-All returned angles are degrees.
-
-## Earth-orientation parameters
-
-```ts
-const eop = {
-  dut1Seconds: 0.08,
-  xPolarMotionArcseconds: 0.12,
-  yPolarMotionArcseconds: 0.31,
-};
-```
-
-The public `EarthOrientationParameters` type also carries optional celestial-pole offsets and length-of-day metadata. The current compact stellar pipeline directly uses DUT1 and polar motion; retaining the other fields allows providers and applications to preserve a complete record.
-
-## Interpolated EOP table
-
-```ts
+import { observeStar } from "@blcklab/siriusx";
 import {
   createEarthOrientationTable,
   parseEarthOrientationCsv,
 } from "@blcklab/siriusx/core";
 
-const records = parseEarthOrientationCsv(`
-# MJD,dut1,xp,yp,dX,dY,lod
-60000,0.10,0.20,0.30,0,0,0.1
-60001,0.11,0.21,0.31,0,0,0.2
-`);
+const records = parseEarthOrientationCsv("60000,0.10,0.20,0.30");
+const table = createEarthOrientationTable(records);
+const date = new Date("2023-02-25T00:00:00Z");
 
-const provider = createEarthOrientationTable(records);
-const values = provider.get(new Date());
+// Use your catalog star and observer.
+const result = observeStar(star, observer, {
+  date,
+  accuracy: "observational",
+  earthOrientation: table.get(date) ?? {},
+});
 ```
 
-CSV columns are:
+The CSV starts with modified Julian date, DUT1 in seconds, and x and y polar motion in arcseconds. Optional columns are dX and dY in milliarcseconds and excess length of day in milliseconds. The table interpolates between records and uses the nearest endpoint outside the date range.
 
-```text
-MJD, DUT1 seconds, xp arcseconds, yp arcseconds, dX mas, dY mas, LOD milliseconds
-```
-
-Blank lines, comments beginning with `#`, and non-numeric header rows are ignored. The table sorts by MJD, linearly interpolates numeric fields, and clamps dates outside the table to the nearest endpoint.
-
-SiriusX never downloads IERS data automatically. Fetching, caching, provenance, and update policy belong to the application.
-
-## Observer geodesy
-
-```ts
-import {
-  validateObserver,
-  applyPolarMotion,
-  observerGeocentricVectorAu,
-} from "@blcklab/siriusx/core";
-```
-
-Observer vectors use WGS84 latitude, longitude, and elevation. Longitude is only required to be finite and is normalized where a correction needs it. Latitude must be within `[-90, 90]`.
+See the [core export list](api-reference.md#core-blcklabsiriusxcore) for coordinate converters, sidereal time, WGS84 observer vectors, and individual corrections.

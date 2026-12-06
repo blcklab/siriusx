@@ -1,136 +1,54 @@
 # Solar System
 
-Import from `@blcklab/siriusx/solar-system`.
+Use `@blcklab/siriusx/solar-system` for the Sun, Moon, and the seven planets other than Earth. Positions use astronomical units for distance unless a field names another unit.
 
-## Supported bodies
-
-```ts
-type SolarSystemBodyName =
-  | "sun"
-  | "moon"
-  | "mercury"
-  | "venus"
-  | "mars"
-  | "jupiter"
-  | "saturn"
-  | "uranus"
-  | "neptune";
-```
-
-## Geocentric ephemerides
+## Find the Moon from your location
 
 ```ts
-const sun = sunPosition(date);
-const moon = moonPosition(date);
-const mars = planetPosition("mars", date);
-const body = solarSystemPosition("jupiter", date);
+import { observeSolarSystemBody } from "@blcklab/siriusx/solar-system";
+
+const observer = { latitudeDegrees: 14.5995, longitudeDegrees: 120.9842 };
+const date = new Date("2026-12-06T14:00:00Z");
+const moon = observeSolarSystemBody("moon", observer, date);
+
+console.log(moon.altitudeDegrees, moon.azimuthDegrees);
 ```
 
-`EphemerisPosition` includes:
+The result includes both Earth-centered (`geocentricEquatorial`) and observer-centered (`topocentricEquatorial`) coordinates. The default applies topocentric parallax and refraction, and uses polar motion if supplied. Parallax matters especially for the nearby Moon. Read `geometricAltitudeDegrees` to get the altitude before refraction.
 
-- Equatorial and ecliptic coordinates.
-- Geocentric distance in AU.
-- Optional heliocentric distance.
-- Optional phase angle and illuminated fraction.
-- Optional angular diameter in arcseconds.
-- Model identifier and optional validity range.
-
-Sun and Moon use compact dedicated models. Mercury through Neptune use JPL approximate Keplerian elements with an exposed `1800–2050` validity range.
-
-## Topocentric terrestrial observation
-
-```ts
-const observed = observeSolarSystemBody(
-  "moon",
-  observer,
-  date,
-  {
-    dut1Seconds: 0.08,
-    applyTopocentricParallax: true,
-    applyPolarMotion: true,
-    applyRefraction: true,
-    atmosphere: {
-      pressureHpa: 1010,
-      temperatureCelsius: 10,
-    },
-  },
-);
-```
-
-Defaults:
-
-- Full 3D topocentric vector parallax: enabled.
-- Polar-motion application: enabled, but has no effect without non-zero supplied values.
-- Atmospheric refraction: enabled.
-
-The result includes:
-
-- Geocentric and topocentric RA/Dec.
-- Topocentric distance.
-- Horizontal parallax.
-- Local sidereal time and hour angle.
-- Geometric and refracted altitude.
-- Azimuth and horizon state.
-- Applied correction labels.
-
-## Moon-specific helpers
-
-```ts
-const moon = moonPosition(date);
-const parallax = lunarHorizontalParallaxDegrees(moon.distanceAu);
-```
-
-The corrected compact lunar series includes dominant longitude, latitude, and distance terms. Distance feeds angular diameter, horizontal parallax, and phase geometry.
-
-It is intended for maps and general planning, not eclipse, occultation, or spacecraft calculations.
+For Earth-centered coordinates only, use `sunPosition()`, `moonPosition()`, `planetPosition()`, or `solarSystemPosition()`. They return equatorial and ecliptic coordinates, distance, and any available phase or angular diameter. Use `lunarHorizontalParallaxDegrees()` to compute lunar parallax from the Earth-centered distance in AU.
 
 ## Rise, transit, and set
 
 ```ts
+import { calculateSolarSystemEvents } from "@blcklab/siriusx/solar-system";
+
 const events = calculateSolarSystemEvents({
   body: "moon",
   observer,
   date,
   limb: "upper",
   refraction: "standard",
-  horizonDegrees: 0,
-  samples: 288,
 });
+
+console.log(events.rise, events.transit, events.set);
 ```
 
-Defaults:
+By default, events use the disc center, a geometric horizon of `0°`, and standard refraction of 34 arcminutes. Set `limb: "upper"` to time when the top edge crosses the horizon. Pass `horizonDegrees` for a different baseline or `refraction: "none"` to skip the standard adjustment. The result includes the effective threshold.
 
-- `limb: "center"`
-- `refraction: "standard"`
-- Base geometric horizon: `0°`
-- Samples: `288`, minimum 96
-- Topocentric parallax enabled through `observeSolarSystemBody()`
-
-`refraction: "standard"` applies a conventional 34-arcminute horizon displacement. `limb: "upper"` additionally subtracts the body's current angular semidiameter. The result exposes the effective horizon used.
-
-Returned events cover the UTC day of the input date. `alwaysAboveHorizon` and `alwaysBelowHorizon` describe the selected event threshold.
+Events cover the UTC day containing the input date. Check `alwaysAboveHorizon` and `alwaysBelowHorizon` if an event is missing.
 
 ## Twilight
 
-```ts
-const twilight = calculateTwilight(observer, date);
-```
+Use `calculateTwilight(observer, date)` for sunrise, sunset, and dawn or dusk. Sunrise and sunset use the Sun's upper limb with standard refraction. Civil, nautical, and astronomical twilight use the Sun's center at `-6°`, `-12°`, and `-18°`. Fields are omitted when the Sun never crosses their threshold that day.
 
-The function calculates:
-
-- Sunrise and sunset using the Sun's upper limb and standard horizon refraction.
-- Civil dawn/dusk at solar-center altitude `-6°`.
-- Nautical dawn/dusk at `-12°`.
-- Astronomical dawn/dusk at `-18°`.
-
-Some properties are absent when the Sun does not cross the relevant threshold.
-
-## Minor bodies
+## Asteroid and comet orbits
 
 ```ts
-const result = propagateEllipticalOrbit({
+import { propagateEllipticalOrbit } from "@blcklab/siriusx/solar-system";
+
+const asteroid = propagateEllipticalOrbit({
   id: "example",
-  name: "Example asteroid",
   epochJulianDate: 2451545,
   semiMajorAxisAu: 2.5,
   eccentricity: 0.1,
@@ -141,12 +59,4 @@ const result = propagateEllipticalOrbit({
 }, date);
 ```
 
-The propagator supports bound elliptical orbits with `0 ≤ e < 1`. It uses a two-body model and does not include planetary perturbations, non-gravitational comet forces, light-time iteration, or relativistic corrections.
-
-## Relationship to Helios and Luna
-
-SiriusX remains the common astronomical calculation kernel. Helios and Luna can provide specialized solar and lunar convenience APIs on top of SiriusX without becoming SiriusX runtime dependencies or duplicating its coordinate truth.
-
-## Accuracy boundary
-
-Use JPL Horizons, Development Ephemerides, or SPICE for professional high-precision ephemerides. See [accuracy.md](accuracy-and-data.md) and [accuracy-audit.md](accuracy-and-data.md).
+The propagator covers bound elliptical orbits (`0 ≤ e < 1`) using a two-body model. Planet positions use approximate JPL elements for 1800–2050. See [accuracy and data sources](accuracy-and-data.md) for when to use a reference ephemeris.

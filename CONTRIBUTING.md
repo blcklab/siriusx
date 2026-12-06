@@ -1,26 +1,15 @@
 # Contributing
 
-Contributions must preserve SiriusX's zero-runtime-dependency, renderer-independent architecture and documented scientific boundaries.
-
-## Development
+Use Node.js 20 or later. Install dependencies and run the same checks as CI.
 
 ```bash
 npm ci
 npm run check
-npm run benchmark
-npm pack
 ```
 
-## Requirements
+- Add or update tests when behavior changes. For user-visible changes, update the guide and [changelog](CHANGELOG.md).
+- Keep root and core imports usable in Node.js. Keep renderers and framework adapters behind their own package imports.
+- SiriusX ships without runtime dependencies. Discuss dependency and breaking API changes with the maintainers first.
+- For new models and datasets, document the source, units, epoch, validity range, and expected error.
 
-- Add or update tests for every behavioral change.
-- Keep root and core imports DOM-free and SSR-safe.
-- Do not introduce runtime dependencies without an explicit architecture decision.
-- Document the source, units, epoch, validity range, and expected error of new astronomical models or datasets.
-- Validate public API changes through ESM, CommonJS, and TypeScript consumer fixtures.
-- Keep optional renderers and framework adapters isolated behind subpath exports.
-- Do not weaken accuracy language, size budgets, or validation checks to make a change pass.
-
-## Changes
-
-Use focused commits and update `CHANGELOG.md` for user-visible behavior. Breaking public API changes require a major or prerelease version change.
+Use [GitHub issues](https://github.com/blcklab/siriusx/issues) for bugs. For a vulnerability, follow the [security policy](SECURITY.md).

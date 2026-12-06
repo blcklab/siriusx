@@ -1,135 +1,57 @@
-# Catalogs and catalog data
+# Star catalogs
 
-SiriusX separates astronomy algorithms from large datasets. Applications may supply any catalog that implements `CatalogStar`.
+Start with `BRIGHT_STAR_CATALOG` from `@blcklab/siriusx/catalog/bright`. It contains a small set of real bright stars for examples and simple maps. Use `findBrightStar("Vega")` for a single record or supply your own catalog for wider coverage.
 
-## `CatalogStar`
+## Add your own stars
 
-Required fields:
-
-```ts
-interface CatalogStar {
-  id: string;
-  rightAscensionDegrees: number;
-  declinationDegrees: number;
-  magnitude: number;
-}
-```
-
-Optional fields include name, aliases, constellation, Bayer and Flamsteed designations, B−V color index, epoch, proper motion, parallax, radial velocity, and spectral type.
-
-The default epoch is Julian year 2000 when `epochJulianYear` is absent.
-
-## Validate a catalog
+Each `CatalogStar` needs an ID, right ascension and declination in decimal degrees, and apparent magnitude. Smaller magnitudes mean brighter stars.
 
 ```ts
-import { validateCatalog } from "@blcklab/siriusx/catalog";
+import { createMemoryCatalog, validateCatalog } from "@blcklab/siriusx/catalog";
 
-const issues = validateCatalog(stars);
-if (issues.length > 0) console.error(issues);
-```
+const stars = [
+  {
+    id: "HIP 32349",
+    name: "Sirius",
+    rightAscensionDegrees: 101.28715533,
+    declinationDegrees: -16.71611586,
+    magnitude: -1.46,
+  },
+];
 
-Validation checks:
-
-- Stable non-empty ID.
-- RA in `[0, 360)`.
-- Declination in `[-90, 90]`.
-- Finite magnitude and optional numeric astrometric fields.
-- Duplicate IDs, case-insensitively.
-- Negative parallax is reported as a non-physical-distance issue.
-
-`createMemoryCatalog()` and `parseCatalogJson()` tolerate negative parallax records while still rejecting other validation issues. This permits raw catalog ingestion while ensuring distance calculations return `undefined` for non-positive parallax.
-
-## In-memory catalog
-
-```ts
-import { createMemoryCatalog } from "@blcklab/siriusx/catalog";
-
+console.log(validateCatalog(stars));
 const catalog = createMemoryCatalog(stars);
-const sirius = catalog.get("sirius");
-const results = catalog.query({
-  text: "alpha",
-  magnitudeLimit: 6,
+const sirius = catalog.get("Sirius");
+```
+
+You can add aliases, designations, constellation, color, epoch, proper motion, parallax, radial velocity, and spectral type. The epoch defaults to J2000.0. Keep source and license information with the dataset. See [data sources](accuracy-and-data.md).
+
+Validation checks ID uniqueness, coordinates, and finite numeric fields. `createMemoryCatalog()` and `parseCatalogJson()` accept negative measured parallax. SiriusX calculates distance only from positive parallax.
+
+## Look up and filter stars
+
+`get()` matches an ID, name, Bayer designation, or alias after trimming whitespace and ignoring case. `query()` supports partial text, magnitude, an angular radius, and a maximum result count. Results come back brightest first.
+
+```ts
+const nearby = catalog.query({
   center: { rightAscensionDegrees: 100, declinationDegrees: -15 },
   radiusDegrees: 20,
+  magnitudeLimit: 6,
   limit: 50,
 });
 ```
 
-Lookup keys include ID, name, Bayer designation, and aliases. Matching is trimmed and case-insensitive.
+Use `catalog.all()` to pass the catalog's read-only array to `createSky()`.
 
-Queries can combine:
+## Read, stream, or pack a catalog
 
-- Substring text search across ID, name, Bayer designation, constellation, and aliases.
-- Apparent-magnitude limit.
-- Angular cone search.
-- Result limit.
+| Task | API |
+|---|---|
+| Read or write a JSON array of stars | `parseCatalogJson()` and `stringifyCatalogJson()` |
+| Use a promise-based lookup interface | `createAsyncCatalog()` |
+| Collect records from a stream | `collectCatalog()` accepts an iterable or async iterable |
+| Store common numeric fields in typed arrays | `packCatalog()` and `unpackCatalog()` |
 
-Results are sorted brightest first. `all()` returns the immutable catalog snapshot.
+Keep aliases, designations, constellation, epoch, and spectral type separately or use JSON when you need those fields. Packed catalogs retain IDs, names, coordinates, magnitudes, B−V, proper motion, parallax, and radial velocity.
 
-## Async and streaming catalogs
-
-```ts
-import {
-  createAsyncCatalog,
-  collectCatalog,
-} from "@blcklab/siriusx/catalog";
-
-const asyncCatalog = createAsyncCatalog(catalog);
-const match = await asyncCatalog.get("HIP 32349");
-
-const records = await collectCatalog(streamOfStars);
-```
-
-`createAsyncCatalog()` wraps a synchronous `StarCatalog`. `collectCatalog()` consumes either `Iterable<CatalogStar>` or `AsyncIterable<CatalogStar>`.
-
-## JSON catalogs
-
-```ts
-import {
-  parseCatalogJson,
-  stringifyCatalogJson,
-} from "@blcklab/siriusx/catalog";
-
-const json = stringifyCatalogJson(stars, 2);
-const restored = parseCatalogJson(json);
-```
-
-The JSON root must be an array. Validation is enabled by default and can be disabled only for controlled ingestion workflows:
-
-```ts
-parseCatalogJson(json, { validate: false });
-```
-
-## Packed typed-array representation
-
-```ts
-import { packCatalog, unpackCatalog } from "@blcklab/siriusx/catalog";
-
-const packed = packCatalog(stars);
-const restored = unpackCatalog(packed);
-```
-
-`PackedCatalog` stores frequently used numeric fields in typed arrays. Missing optional numbers are represented internally as `NaN` and restored as `undefined`.
-
-The packed format preserves IDs, names, coordinates, magnitude, B−V, proper motions, parallax, and radial velocity. It does not preserve aliases, constellation metadata, designations, epoch, or spectral type; keep those separately when required.
-
-## Bundled bright catalog
-
-```ts
-import {
-  BRIGHT_STAR_CATALOG,
-  findBrightStar,
-} from "@blcklab/siriusx/catalog/bright";
-
-const vega = findBrightStar("Vega");
-```
-
-The bundled catalog is intentionally compact and suited to examples, tests, and minimal visualizations. It is not a complete naked-eye, Hipparcos, Tycho, or Gaia catalog.
-
-## Large-catalog recommendations
-
-- Filter by magnitude before observation when possible.
-- Use `accuracy: "fast"` for large interactive maps.
-- Store large catalogs outside the JavaScript bundle.
-- Retain source, revision, units, and licensing metadata.
-- Spatially partition very large catalogs before passing subsets to `observeCatalog()`.
+For a large catalog, load or query a subset before calling `observeCatalog()`. For a coarse view with fewer corrections, use `accuracy: "fast"`.

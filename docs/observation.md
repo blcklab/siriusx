@@ -1,96 +1,45 @@
 # Observation planning
 
-Import from `@blcklab/siriusx/observation`.
+Find when a star rises, reaches its highest point, or stays above an altitude you choose. The examples use `star` and `observer` from your catalog and location, as in [Getting started](getting-started.md).
 
-## Stellar rise, transit, and set
+## Rise, transit, and set
 
 ```ts
+import { calculateRiseSetTransit } from "@blcklab/siriusx/observation";
+
 const events = calculateRiseSetTransit({
   star,
   observer,
-  date: new Date("2026-08-01T12:00:00Z"),
-  horizonDegrees: -0.5667,
-  samples: 288,
-  observation: { accuracy: "visual" },
+  date: new Date("2026-12-06T14:00:00Z"),
 });
+
+console.log(events.rise, events.transit, events.set);
 ```
 
-The calculation covers the UTC day beginning at `00:00:00Z` for the supplied date.
+Daily events start at midnight UTC on the date you give. Format the returned `Date` values in your preferred timezone. If a star stays above or below the threshold all day, check `circumpolar` or `neverRises`.
 
-Defaults:
-
-- `horizonDegrees: -0.5667`
-- `samples: 288`, with a minimum of 48
-- `observation: { accuracy: "visual" }`
-- Refraction is disabled inside the altitude solver; the horizon threshold represents the event definition.
-
-The result contains optional rise and set, upper transit, maximum altitude, and circumpolar/never-rises flags. Missing rise or set is expected for polar and grazing cases.
+The solver compares geometric altitude to `horizonDegrees`, which defaults to `-0.5667°`. Set a higher threshold to account for an obstructed horizon. `samples` defaults to 288 with a minimum of 48. Increase it if a star only briefly crosses your threshold.
 
 ## Visibility windows
 
 ```ts
+import { calculateVisibilityWindows } from "@blcklab/siriusx/observation";
+
 const windows = calculateVisibilityWindows({
   star,
   observer,
-  start: new Date("2026-08-01T00:00:00Z"),
-  end: new Date("2026-08-02T00:00:00Z"),
+  start: new Date("2026-12-06T14:00:00Z"),
+  end: new Date("2026-12-06T22:00:00Z"),
   minimumAltitudeDegrees: 25,
-  stepMinutes: 10,
-  observation: { accuracy: "visual" },
 });
 ```
 
-Defaults:
+Each window has a start, end, and maximum sampled altitude. The defaults are `20°` and a 10-minute step. You choose the time interval, so you can pass the bounds of your local night. For darkness, combine the windows with [twilight times](solar-system.md#twilight).
 
-- Minimum altitude: `20°`
-- Sampling step: `10 minutes`, minimum one minute
+## Coordinate and planning helpers
 
-Threshold crossings are refined with binary search. Each returned window includes start, end, and maximum sampled altitude. The end date must be later than the start date.
+- `angularSeparationDegrees()` measures great-circle distance. `positionAngleDegrees()` measures from north through east at the first coordinate.
+- `airmassFromAltitude()` estimates the amount of atmosphere in the line of sight. It approaches `1` overhead and returns `Infinity` at or below `-5°`.
+- `formatRightAscension()` and `formatDeclination()` turn degrees into sexagesimal text. `parseRightAscension("06:45:08.9")` interprets the input as hours and returns degrees. `parseDeclination("-16 42 58")` returns signed degrees.
 
-## Angular geometry
-
-```ts
-const separation = angularSeparationDegrees(a, b);
-const angle = positionAngleDegrees(a, b);
-```
-
-- Angular separation is the great-circle distance in degrees.
-- Position angle is normalized to `[0, 360)` and measured from north through east at the first coordinate.
-
-## Airmass
-
-```ts
-const airmass = airmassFromAltitude(altitudeDegrees);
-```
-
-The function uses a horizon-friendly approximation. It returns `Infinity` at or below `-5°`, approaches `1` at the zenith, and should be treated as a planning metric rather than a full atmospheric extinction model.
-
-## RA and declination formatting
-
-```ts
-formatRightAscension(101.28715533); // 06h 45m ...
-formatDeclination(-16.71611586);
-
-parseRightAscension("06:45:08.9");
-parseDeclination("-16 42 58");
-```
-
-Parsers accept colon-separated or unit-marked sexagesimal input. Right ascension is interpreted as hours and normalized to degrees. Declination is range-checked.
-
-## Twilight
-
-Solar twilight is part of `@blcklab/siriusx/solar-system`:
-
-```ts
-const twilight = calculateTwilight(observer, date);
-```
-
-It returns sunrise/sunset plus civil (`-6°`), nautical (`-12°`), and astronomical (`-18°`) dawn and dusk where those crossings occur.
-
-## Planning caveats
-
-- Daily calculations use UTC-day boundaries, not the observer's civil timezone.
-- Local terrain and buildings are not modeled.
-- Weather and extinction are not modeled.
-- Refraction varies with actual atmospheric conditions.
-- For critical pointing or timing, validate against an authoritative ephemeris and current EOP data.
+These calculations assume a level horizon unless you supply a different threshold. Account for terrain, clouds, and local conditions when planning a session.

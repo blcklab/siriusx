@@ -1,125 +1,48 @@
-# Practical recipes
+# Recipes
 
 ## Find the brightest visible stars
 
 ```ts
-const frame = createSky({
-  catalog,
-  observer,
-  date,
-  accuracy: "visual",
-  magnitudeLimit: 4,
+import { createSky } from "@blcklab/siriusx";
+import { BRIGHT_STAR_CATALOG } from "@blcklab/siriusx/catalog/bright";
+
+const sky = createSky({
+  catalog: BRIGHT_STAR_CATALOG,
+  observer: { latitudeDegrees: 14.5995, longitudeDegrees: 120.9842 },
+  date: new Date("2026-12-06T14:00:00Z"),
   horizonLimitDegrees: 20,
-}).getFrame();
-
-const brightest = frame.stars.slice(0, 10);
-```
-
-`observeCatalog()` and `createSky()` sort stars by increasing magnitude.
-
-## Get Sirius rise and set
-
-```ts
-import { findBrightStar } from "@blcklab/siriusx/catalog/bright";
-import { calculateRiseSetTransit } from "@blcklab/siriusx/observation";
-
-const sirius = findBrightStar("Sirius");
-if (!sirius) throw new Error("Missing Sirius");
-
-const events = calculateRiseSetTransit({
-  star: sirius,
-  observer,
-  date,
 });
+
+const brightest = sky.getFrame().stars.slice(0, 10);
 ```
 
-## Find when a star stays above 30 degrees
+Frames are sorted brightest first. Here the frame only includes stars at least `20°` above the horizon.
+
+## Save that sky as an SVG
+
+Reusing `sky` from the previous recipe, run this in Node.js.
 
 ```ts
-const windows = calculateVisibilityWindows({
-  star,
-  observer,
-  start,
-  end,
-  minimumAltitudeDegrees: 30,
-  stepMinutes: 5,
-});
+import { writeFile } from "node:fs/promises";
+import { renderSkySvg } from "@blcklab/siriusx/svg";
+
+const svg = renderSkySvg(sky.getFrame(), { showLabels: true });
+await writeFile("sky.svg", svg, "utf8");
 ```
 
-## Calculate Moonrise for the upper limb
+## Convert RA and declination to galactic coordinates
 
 ```ts
-const moonEvents = calculateSolarSystemEvents({
-  body: "moon",
-  observer,
-  date,
-  limb: "upper",
-  refraction: "standard",
-});
-```
+import { equatorialToGalactic } from "@blcklab/siriusx";
 
-## Render the same frame in SVG and WebGL
-
-```ts
-const frame = sky.getFrame();
-const svg = renderSkySvg(frame, { width: 600, height: 600 });
-const cloud = buildWebGlPointCloud(frame, { width: 600, height: 600 });
-```
-
-## Use live Earth-orientation data supplied by your app
-
-```ts
-const provider = createEarthOrientationTable(records);
-const earthOrientation = provider.get(date);
-
-const observed = observeStar(star, observer, {
-  date,
-  accuracy: "observational",
-  earthOrientation,
-});
-```
-
-## Use a transparent Canvas over a page
-
-```ts
-const map = createCanvasSky(host, {
-  catalog,
-  observer,
-  background: null,
-  showGrid: false,
-  showCardinalLabels: false,
-});
-```
-
-## Convert RA/Dec to galactic coordinates
-
-```ts
 const galactic = equatorialToGalactic({
   rightAscensionDegrees: 266.4051,
   declinationDegrees: -28.936175,
 });
 ```
 
-## Query a catalog around a coordinate
+Both the input and output angles are in degrees.
 
-```ts
-const nearby = memoryCatalog.query({
-  center: target,
-  radiusDegrees: 5,
-  magnitudeLimit: 10,
-  limit: 100,
-});
-```
+## Find a good evening to observe
 
-## Observe every planet
-
-```ts
-const planets = [
-  "mercury", "venus", "mars", "jupiter",
-  "saturn", "uranus", "neptune",
-] as const;
-
-const observations = planets.map((body) =>
-  observeSolarSystemBody(body, observer, date),
-);
-```
+Calculate [visibility windows](observation.md#visibility-windows) above your target altitude, then compare them with [astronomical twilight](solar-system.md#twilight). Use a visibility interval that spans your local night, even if it crosses midnight UTC.
